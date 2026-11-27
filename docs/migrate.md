@@ -2,7 +2,7 @@
 
 ## responses
 
-Here's a few examples on how to migrate your code *from* the `responses` library *to* `respx`.
+Here's a few examples on how to migrate your code *from* the `responses` library *to* `respx2`.
 
 ### Patching the Client
 
@@ -14,7 +14,7 @@ def test_foo():
     ...
 ```
 ``` python
-@respx.mock
+@respx2.mock
 def test_foo():
     ...
 ```
@@ -29,7 +29,7 @@ def test_foo():
 ```
 ``` python
 def test_foo():
-    with respx.mock() as respx_mock:
+    with respx2.mock() as respx2_mock:
         ...
 ```
 > See [Router Settings](guide.md#router-settings) for more details.
@@ -44,9 +44,9 @@ def setUp(self):
 ```
 ``` python
 def setUp(self):
-    self.respx_mock = respx.mock()
-    self.respx_mock.start()
-    self.addCleanup(self.respx_mock.stop)
+    self.respx2_mock = respx2.mock()
+    self.respx2_mock.start()
+    self.addCleanup(self.respx2_mock.stop)
 ```
 > See [unittest examples](examples.md#reuse-setup-teardown) for more details.
 
@@ -60,7 +60,7 @@ responses.add(
 )
 ```
 ``` python
-respx.get("https://example.org/").respond(200, json={"foo": "bar"})
+respx2.get("https://example.org/").respond(200, json={"foo": "bar"})
 ```
 > See [Routing Requests](guide.md#routing-requests) and [Mocking Responses](guide.md#mocking-responses) for more details.
 
@@ -73,7 +73,7 @@ responses.add(
 )
 ```
 ``` python
-respx.get("https://example.org/").mock(side_effect=ConnectError)
+respx2.get("https://example.org/").mock(side_effect=ConnectError)
 ```
 > See [Exception Side Effect](guide.md#exceptions) for more details.
 
@@ -84,7 +84,7 @@ responses.add(responses.GET, "https://example.org/", status=200)
 responses.add(responses.GET, "https://example.org/", status=500)
 ```
 ``` python
-respx.get("https://example.org/").mock(
+respx2.get("https://example.org/").mock(
     side_effect=[Response(200), Response(500)]
 )
 ```
@@ -107,7 +107,7 @@ responses.add_callback(
 def my_side_effect(request, route):
     return Response(200, json={"foo": "bar"})
 
-respx.get("https://example.org/").mock(side_effect=my_side_effect)
+respx2.get("https://example.org/").mock(side_effect=my_side_effect)
 ```
 > See [Mock with a Side Effect](guide.md#mock-with-a-side-effect) for more details.
 
@@ -120,11 +120,11 @@ responses.calls[0].request
 responses.calls[0].response
 ```
 ``` python
-respx.calls[0].request
-respx.calls[0].response
+respx2.calls[0].request
+respx2.calls[0].response
 
-request, response = respx.calls[0]
-respx.calls.last.response
+request, response = respx2.calls[0]
+respx2.calls.last.response
 ```
 > See [Call History](guide.md#call-history) for more details.
 
@@ -133,7 +133,7 @@ respx.calls.last.response
 responses.assert_call_count("http://example.org/", 1)
 ```
 ``` python
-route = respx.get("https://example.org/")
+route = respx2.get("https://example.org/")
 assert route.call_count == 1
 ```
 > See [Call History](guide.md#call-history) for more details.
@@ -144,7 +144,7 @@ with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
     ...
 ```
 ``` python
-with respx.mock(assert_all_called=False) as respx_mock:
+with respx2.mock(assert_all_called=False) as respx2_mock:
     ...
 ```
 > See [Assert all Called](guide.md#assert-all-called) for more details.
@@ -156,8 +156,8 @@ responses.add(responses.GET, "http://example.org/", json={"data": 1})
 responses.replace(responses.GET, "http://example.org/", json={"data": 2})
 ```
 ``` python
-respx.get("https://example.org/").respond(json={"data": 1})
-respx.get("https://example.org/").respond(json={"data": 2})
+respx2.get("https://example.org/").respond(json={"data": 1})
+respx2.get("https://example.org/").respond(json={"data": 2})
 ```
 
 
@@ -167,7 +167,7 @@ respx.get("https://example.org/").respond(json={"data": 2})
 responses.add_passthru("https://example.org/")
 ```
 ``` python
-respx.route(url="https://example.org/").pass_through()
+respx2.route(url="https://example.org/").pass_through()
 ```
 > See [Pass Through](guide.md#pass-through) for more details.
 
@@ -182,9 +182,9 @@ def test_some_call(self, m: requests_mock.mock):
     m.get(requests_mock.ANY, json={})
 ```
 ```python
-@respx.mock()
-def test_some_call(self, respx_mock: respx.Router):
-    respx_mock.get().respond(json={})
+@respx2.mock()
+def test_some_call(self, respx2_mock: respx2.Router):
+    respx2_mock.get().respond(json={})
 
 ```
 
@@ -195,8 +195,8 @@ with requests_mock.mock() as m:
     m.get(requests_mock.ANY, json=json)
 ```
 ```python
-with respx.mock() as respx_mock:
-    respx_mock.get().respond(json=json)
+with respx2.mock() as respx2_mock:
+    respx2_mock.get().respond(json=json)
 ```
 
 ### Raising an exception
@@ -205,7 +205,7 @@ with respx.mock() as respx_mock:
 m.post(requests_mock.ANY, exc=JSONDecodeError("nope", "ok", 1))
 ```
 ```python
-respx.post().side_effect = JSONDecodeError("nope", "ok", 1)
+respx2.post().side_effect = JSONDecodeError("nope", "ok", 1)
 ```
 
 ### Specifying a list of responses
@@ -214,7 +214,7 @@ respx.post().side_effect = JSONDecodeError("nope", "ok", 1)
 m.get(requests_mock.ANY, responses)
 ```
 ```python
-respx.get().side_effect = responses
+respx2.get().side_effect = responses
 ```
 
 ### Assertions
@@ -226,10 +226,10 @@ self.assertEqual(m.last_request.json(), {"key": "value"})
 ```
 
 ```python
-respx.calls.assert_called_once()
+respx2.calls.assert_called_once()
 self.assertEqual(
-    str(respx.calls.last.request.url),
+    str(respx2.calls.last.request.url),
     "https://api.io/example/endpoint",
 )
-self.assertEqual(json.loads(respx.calls.last.request.content), {"key": "value"})
+self.assertEqual(json.loads(respx2.calls.last.request.content), {"key": "value"})
 ```

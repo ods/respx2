@@ -1,6 +1,6 @@
-# Contributing to RESPX
+# Contributing to RESPX2
 
-As an open source project, RESPX welcomes contributions of many forms.
+As an open source project, RESPX2 welcomes contributions of many forms.
 
 Examples of contributions include:
 

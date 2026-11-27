@@ -1,11 +1,11 @@
 import warnings
 
-import httpx
+import httpx2
 import pytest
 
-from respx.models import PassThrough
-from respx.router import Router
-from respx.transports import MockTransport
+from respx2.models import PassThrough
+from respx2.router import Router
+from respx2.transports import MockTransport
 
 
 def test_sync_transport_handler():
@@ -20,7 +20,7 @@ def test_sync_transport_handler():
         transport = MockTransport(handler=router.handler)
         assert len(w) == 1
 
-    with httpx.Client(transport=transport) as client:
+    with httpx2.Client(transport=transport) as client:
         response = client.get(url)
         assert response.status_code == 404
         with pytest.raises(PassThrough):
@@ -39,7 +39,7 @@ async def test_async_transport_handler():
         transport = MockTransport(async_handler=router.async_handler)
         assert len(w) == 1
 
-    async with httpx.AsyncClient(transport=transport) as client:
+    async with httpx2.AsyncClient(transport=transport) as client:
         response = await client.get(url)
         assert response.status_code == 404
         with pytest.raises(PassThrough):
@@ -60,7 +60,7 @@ async def test_transport_assertions():
     with pytest.raises(  # noqa [PT012]
         AssertionError, match="some routes were not called"
     ):
-        async with httpx.AsyncClient(transport=transport) as client:
+        async with httpx2.AsyncClient(transport=transport) as client:
             response = await client.get(url)
             assert response.status_code == 404
 

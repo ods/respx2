@@ -1,3 +1,7 @@
+## [2.0.0a1] - 2026-11-27
+
+- Switched the HTTP client dependency from `httpx` to `httpx2`.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.

@@ -17,7 +17,7 @@ from typing import (
     overload,
 )
 
-import httpx
+import httpx2
 
 from .mocks import Mocker
 from .models import (
@@ -99,7 +99,7 @@ class Router:
 
     def assert_all_called(self) -> None:
         not_called_routes = [route for route in self.routes if not route.called]
-        assert not_called_routes == [], "RESPX: some routes were not called!"
+        assert not_called_routes == [], "RESPX2: some routes were not called!"
 
     def __getitem__(self, name: str) -> Route:
         return self.routes[name]
@@ -138,7 +138,7 @@ class Router:
         """
         if not isinstance(route, Route):
             raise ValueError(
-                f"Invalid route {route!r}, please use respx.route(...).mock(...)"
+                f"Invalid route {route!r}, please use respx2.route(...).mock(...)"
             )
 
         route._pattern = merge_patterns(route.pattern, **self._bases)
@@ -228,9 +228,9 @@ class Router:
 
     def record(
         self,
-        request: httpx.Request,
+        request: httpx2.Request,
         *,
-        response: Optional[httpx.Response] = None,
+        response: Optional[httpx2.Response] = None,
         route: Optional[Route] = None,
     ) -> None:
         call = self.calls.record(request, response)
@@ -238,7 +238,7 @@ class Router:
             route.calls.append(call)
 
     @contextmanager
-    def resolver(self, request: httpx.Request) -> Generator[ResolvedRoute, None, None]:
+    def resolver(self, request: httpx2.Request) -> Generator[ResolvedRoute, None, None]:
         resolved = ResolvedRoute()
 
         try:
@@ -247,10 +247,10 @@ class Router:
             if resolved.route is None:
                 # Assert we always get a route match, if check is enabled
                 if self._assert_all_mocked:
-                    raise AllMockedAssertionError(f"RESPX: {request!r} not mocked!")
+                    raise AllMockedAssertionError(f"RESPX2: {request!r} not mocked!")
 
                 # Auto mock a successful empty response
-                resolved.response = httpx.Response(200)
+                resolved.response = httpx2.Response(200)
 
             elif resolved.response == request:
                 # Pass-through request
@@ -262,7 +262,7 @@ class Router:
 
             else:
                 # Mocked response
-                assert isinstance(resolved.response, httpx.Response)
+                assert isinstance(resolved.response, httpx2.Response)
 
         except SideEffectError as error:
             self.record(request, response=None, route=error.route)
@@ -273,7 +273,7 @@ class Router:
         else:
             self.record(request, response=resolved.response, route=resolved.route)
 
-    def resolve(self, request: httpx.Request) -> ResolvedRoute:
+    def resolve(self, request: httpx2.Request) -> ResolvedRoute:
         with self.resolver(request) as resolved:
             for route in self.routes:
                 prospect = route.match(request)
@@ -282,12 +282,12 @@ class Router:
                     resolved.response = cast(ResolvedResponseTypes, prospect)
                     break
 
-        if resolved.response and isinstance(resolved.response.stream, httpx.ByteStream):
+        if resolved.response and isinstance(resolved.response.stream, httpx2.ByteStream):
             resolved.response.read()  # Pre-read stream
 
         return resolved
 
-    async def aresolve(self, request: httpx.Request) -> ResolvedRoute:
+    async def aresolve(self, request: httpx2.Request) -> ResolvedRoute:
         with self.resolver(request) as resolved:
             for route in self.routes:
                 prospect: RouteResultTypes = route.match(request)
@@ -304,19 +304,19 @@ class Router:
                     resolved.response = cast(ResolvedResponseTypes, prospect)
                     break
 
-        if resolved.response and isinstance(resolved.response.stream, httpx.ByteStream):
+        if resolved.response and isinstance(resolved.response.stream, httpx2.ByteStream):
             await resolved.response.aread()  # Pre-read stream
 
         return resolved
 
-    def handler(self, request: httpx.Request) -> httpx.Response:
+    def handler(self, request: httpx2.Request) -> httpx2.Response:
         resolved = self.resolve(request)
-        assert isinstance(resolved.response, httpx.Response)
+        assert isinstance(resolved.response, httpx2.Response)
         return resolved.response
 
-    async def async_handler(self, request: httpx.Request) -> httpx.Response:
+    async def async_handler(self, request: httpx2.Request) -> httpx2.Response:
         resolved = await self.aresolve(request)
-        assert isinstance(resolved.response, httpx.Response)
+        assert isinstance(resolved.response, httpx2.Response)
         return resolved.response
 
 
@@ -378,9 +378,9 @@ class MockRouter(Router):
         """
         if func is None:
             # Parentheses used, branch out to new nested instance.
-            # - Only stage when using local ctx `with respx.mock(...) as respx_mock:`
-            # - First stage when using local decorator `@respx.mock(...)`
-            #   FYI, global ctx `with respx.mock:` hits __enter__ directly
+            # - Only stage when using local ctx `with respx2.mock(...) as respx2_mock:`
+            # - First stage when using local decorator `@respx2.mock(...)`
+            #   FYI, global ctx `with respx2.mock:` hits __enter__ directly
             settings: Dict[str, Any] = {
                 "base_url": base_url,
                 "using": using,
@@ -389,16 +389,16 @@ class MockRouter(Router):
                 settings["assert_all_called"] = assert_all_called
             if assert_all_mocked is not None:
                 settings["assert_all_mocked"] = assert_all_mocked
-            respx_mock = self.__class__(**settings)
-            return respx_mock
+            respx2_mock = self.__class__(**settings)
+            return respx2_mock
 
-        # Determine if decorated function needs a `respx_mock` instance
+        # Determine if decorated function needs a `respx2_mock` instance
         is_async = inspect.iscoroutinefunction(func)
         argspec = inspect.getfullargspec(func)
-        needs_mock_reference = "respx_mock" in argspec.args
+        needs_mock_reference = "respx2_mock" in argspec.args
 
         if needs_mock_reference:
-            func = partial(func, respx_mock=self)
+            func = partial(func, respx2_mock=self)
 
         # Async Decorator
         async def _async_decorator(*args, **kwargs):
@@ -420,8 +420,8 @@ class MockRouter(Router):
             sync_decorator = update_wrapper(_sync_decorator, func)
 
         # Dispatch async/sync decorator, depending on decorated function.
-        # - Only stage when using global decorator `@respx.mock`
-        # - Second stage when using local decorator `@respx.mock(...)`
+        # - Only stage when using global decorator `@respx2.mock`
+        # - Second stage when using local decorator `@respx2.mock(...)`
         return async_decorator if is_async else sync_decorator
 
     def __enter__(self) -> "MockRouter":
@@ -444,7 +444,7 @@ class MockRouter(Router):
 
     @property
     def using(self) -> Optional[str]:
-        from respx.mocks import DEFAULT_MOCKER
+        from respx2.mocks import DEFAULT_MOCKER
 
         if self._using is None:
             using = None

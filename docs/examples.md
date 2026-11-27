@@ -6,31 +6,31 @@ Here's some test case examples, not exactly *how-to*, but to be inspired from.
 
 ### Built-in Fixture
 
-RESPX includes the `respx_mock` pytest httpx *fixture*.
+RESPX2 includes the `respx2_mock` pytest httpx2 *fixture*.
 
 ``` python
-import httpx
+import httpx2
 
 
-def test_fixture(respx_mock):
-    respx_mock.get("https://foo.bar/").mock(return_value=httpx.Response(204))
-    response = httpx.get("https://foo.bar/")
+def test_fixture(respx2_mock):
+    respx2_mock.get("https://foo.bar/").mock(return_value=httpx2.Response(204))
+    response = httpx2.get("https://foo.bar/")
     assert response.status_code == 204
 ```
 
 ### Built-in Marker
 
-To configure the `respx_mock` fixture, use the `respx` *marker*.
+To configure the `respx2_mock` fixture, use the `respx2` *marker*.
 
 ``` python
-import httpx
+import httpx2
 import pytest
 
 
-@pytest.mark.respx(base_url="https://foo.bar")
-def test_configured_fixture(respx_mock):
-    respx_mock.get("/baz/").mock(return_value=httpx.Response(204))
-    response = httpx.get("https://foo.bar/baz/")
+@pytest.mark.respx2(base_url="https://foo.bar")
+def test_configured_fixture(respx2_mock):
+    respx2_mock.get("/baz/").mock(return_value=httpx2.Response(204))
+    response = httpx2.get("https://foo.bar/baz/")
     assert response.status_code == 204
 ```
 
@@ -41,29 +41,29 @@ def test_configured_fixture(respx_mock):
 ``` python
 # conftest.py
 import pytest
-import respx
+import respx2
 
-from httpx import Response
+from httpx2 import Response
 
 
 @pytest.fixture
 def mocked_api():
-    with respx.mock(
+    with respx2.mock(
         base_url="https://foo.bar", assert_all_called=False
-    ) as respx_mock:
-        users_route = respx_mock.get("/users/", name="list_users")
+    ) as respx2_mock:
+        users_route = respx2_mock.get("/users/", name="list_users")
         users_route.return_value = Response(200, json=[])
         ...
-        yield respx_mock
+        yield respx2_mock
 ```
 
 ``` python
 # test_api.py
-import httpx
+import httpx2
 
 
 def test_list_users(mocked_api):
-    response = httpx.get("https://foo.bar/users/")
+    response = httpx2.get("https://foo.bar/users/")
     assert response.status_code == 200
     assert response.json() == []
     assert mocked_api["list_users"].called
@@ -71,44 +71,44 @@ def test_list_users(mocked_api):
 
 **Session Scoped Fixtures**
 
-If a session scoped RESPX fixture is used in an async context, you also need to broaden the `pytest-asyncio`
+If a session scoped RESPX2 fixture is used in an async context, you also need to broaden the `pytest-asyncio`
  [event_loop](https://github.com/pytest-dev/pytest-asyncio#event_loop) fixture.
  You can use the `session_event_loop` utility for this. 
 
 ``` python
 # conftest.py
 import pytest
-import respx
+import respx2
 
-from respx.fixtures import session_event_loop as event_loop  # noqa: F401
+from respx2.fixtures import session_event_loop as event_loop  # noqa: F401
 
 
 @pytest.fixture(scope="session")
 async def mocked_api(event_loop):  # noqa: F811
-    async with respx.mock(base_url="https://foo.bar") as respx_mock:
+    async with respx2.mock(base_url="https://foo.bar") as respx2_mock:
         ...
-        yield respx_mock
+        yield respx2_mock
 ```
 
 ### Async Test Cases
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 async def test_async_decorator():
-    async with httpx.AsyncClient() as client:
-        route = respx.get("https://example.org/")
+    async with httpx2.AsyncClient() as client:
+        route = respx2.get("https://example.org/")
         response = await client.get("https://example.org/")
         assert route.called
         assert response.status_code == 200
 
 
 async def test_async_ctx_manager():
-    async with respx.mock:
-        async with httpx.AsyncClient() as client:
-            route = respx.get("https://example.org/")
+    async with respx2.mock:
+        async with httpx2.AsyncClient() as client:
+            route = respx2.get("https://example.org/")
             response = await client.get("https://example.org/")
             assert route.called
             assert response.status_code == 200
@@ -121,16 +121,16 @@ async def test_async_ctx_manager():
 
 ``` python
 # test_api.py
-import httpx
-import respx
+import httpx2
+import respx2
 import unittest
 
 
 class APITestCase(unittest.TestCase):
-    @respx.mock
+    @respx2.mock
     def test_some_endpoint(self):
-        respx.get("https://example.org/") % 202
-        response = httpx.get("https://example.org/")
+        respx2.get("https://example.org/") % 202
+        response = httpx2.get("https://example.org/")
         self.assertEqual(response.status_code, 202)
 ```
 
@@ -138,15 +138,15 @@ class APITestCase(unittest.TestCase):
 
 ``` python
 # testcases.py
-import respx
+import respx2
 
-from httpx import Response
+from httpx2 import Response
 
 
 class MockedAPIMixin:
     @classmethod
     def setUpClass(cls):
-        cls.mocked_api = respx.mock(
+        cls.mocked_api = respx2.mock(
             base_url="https://foo.bar", assert_all_called=False
         )
         users_route = cls.mocked_api.get("/users/", name="list_users")
@@ -159,7 +159,7 @@ class MockedAPIMixin:
 ```
 ``` python
 # test_api.py
-import httpx
+import httpx2
 import unittest
 
 from .testcases import MockedAPIMixin
@@ -167,7 +167,7 @@ from .testcases import MockedAPIMixin
 
 class APITestCase(MockedAPIMixin, unittest.TestCase):
     def test_list_users(self):
-        response = httpx.get("https://foo.bar/users/")
+        response = httpx2.get("https://foo.bar/users/")
         self.assertEqual(response.status_code, 200)
         self.assertListEqual(response.json(), [])
         self.assertTrue(self.mocked_api["list_users"].called)
@@ -176,23 +176,23 @@ class APITestCase(MockedAPIMixin, unittest.TestCase):
 ### Async Test Cases
 ``` python
 import asynctest
-import httpx
-import respx
+import httpx2
+import respx2
 
 
 class MyTestCase(asynctest.TestCase):
-    @respx.mock
+    @respx2.mock
     async def test_async_decorator(self):
-        async with httpx.AsyncClient() as client:
-            route = respx.get("https://example.org/")
+        async with httpx2.AsyncClient() as client:
+            route = respx2.get("https://example.org/")
             response = await client.get("https://example.org/")
             assert route.called
             assert response.status_code == 200
 
     async def test_async_ctx_manager(self):
-        async with respx.mock:
-            async with httpx.AsyncClient() as client:
-                route = respx.get("https://example.org/")
+        async with respx2.mock:
+            async with httpx2.AsyncClient() as client:
+                route = respx2.get("https://example.org/")
                 response = await client.get("https://example.org/")
                 assert route.called
                 assert response.status_code == 200

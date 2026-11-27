@@ -1,16 +1,16 @@
 from typing import Any, Callable
 
-import httpx
+import httpx2
 
 
 class TransportHandler:
-    def __init__(self, transport: httpx.BaseTransport) -> None:
+    def __init__(self, transport: httpx2.BaseTransport) -> None:
         self.transport = transport
 
-    def __call__(self, request: httpx.Request) -> httpx.Response:
+    def __call__(self, request: httpx2.Request) -> httpx2.Response:
         if not isinstance(
             request.stream,
-            httpx.SyncByteStream,
+            httpx2.SyncByteStream,
         ):  # pragma: nocover
             raise RuntimeError("Attempted to route an async request to a sync app.")
 
@@ -18,13 +18,13 @@ class TransportHandler:
 
 
 class AsyncTransportHandler:
-    def __init__(self, transport: httpx.AsyncBaseTransport) -> None:
+    def __init__(self, transport: httpx2.AsyncBaseTransport) -> None:
         self.transport = transport
 
-    async def __call__(self, request: httpx.Request) -> httpx.Response:
+    async def __call__(self, request: httpx2.Request) -> httpx2.Response:
         if not isinstance(
             request.stream,
-            httpx.AsyncByteStream,
+            httpx2.AsyncByteStream,
         ):  # pragma: nocover
             raise RuntimeError("Attempted to route a sync request to an async app.")
 
@@ -33,9 +33,9 @@ class AsyncTransportHandler:
 
 class WSGIHandler(TransportHandler):
     def __init__(self, app: Callable, **kwargs: Any) -> None:
-        super().__init__(httpx.WSGITransport(app=app, **kwargs))
+        super().__init__(httpx2.WSGITransport(app=app, **kwargs))
 
 
 class ASGIHandler(AsyncTransportHandler):
     def __init__(self, app: Callable, **kwargs: Any) -> None:
-        super().__init__(httpx.ASGITransport(app=app, **kwargs))
+        super().__init__(httpx2.ASGITransport(app=app, **kwargs))

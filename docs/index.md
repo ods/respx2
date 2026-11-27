@@ -1,35 +1,35 @@
 <p align="center" style="margin: 0 0 10px">
-  <img width="350" height="208" src="img/respx.png" alt="RESPX">
+  <img width="350" height="208" src="img/respx2.png" alt="RESPX2">
 </p>
 
 <h1 align="center" style="font-size: 3rem; margin: -15px 0">
-RESPX
+RESPX2
 </h1>
 
 ---
 
-Mock [HTTPX](https://www.python-httpx.org/) with awesome request patterns and response side effects.
+Mock [HTTPX2](https://www.python-httpx.org/) with awesome request patterns and response side effects.
 
-[![tests](https://img.shields.io/github/actions/workflow/status/lundberg/respx/test.yml?branch=master&label=tests&logo=github&logoColor=white&style=flat-square)](https://github.com/lundberg/respx/actions/workflows/test.yml) [![codecov](https://img.shields.io/codecov/c/github/lundberg/respx?logo=codecov&logoColor=white&style=flat-square)](https://codecov.io/gh/lundberg/respx) [![PyPi Version](https://img.shields.io/pypi/v/respx?logo=pypi&logoColor=white&style=flat-square)](https://pypi.org/project/respx/) [![PyPI Downloads](https://img.shields.io/pypi/dm/respx?style=flat-square&logo=pypi&logoColor=white&color=mediumpurple)](https://pypi.org/project/respx/) [![Python Versions](https://img.shields.io/pypi/pyversions/respx?logo=python&logoColor=white&style=flat-square)](https://pypi.org/project/respx/)
+[![tests](https://img.shields.io/github/actions/workflow/status/lundberg/respx/test.yml?branch=master&label=tests&logo=github&logoColor=white&style=flat-square)](https://github.com/lundberg/respx/actions/workflows/test.yml) [![codecov](https://img.shields.io/codecov/c/github/lundberg/respx?logo=codecov&logoColor=white&style=flat-square)](https://codecov.io/gh/lundberg/respx) [![PyPi Version](https://img.shields.io/pypi/v/respx2?logo=pypi&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/) [![PyPI Downloads](https://img.shields.io/pypi/dm/respx2?style=flat-square&logo=pypi&logoColor=white&color=mediumpurple)](https://pypi.org/project/respx2/) [![Python Versions](https://img.shields.io/pypi/pyversions/respx2?logo=python&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/)
 
 
 ## QuickStart
 
-RESPX is a simple, *yet powerful*, utility for mocking out the [HTTPX](https://www.python-httpx.org/), *and [HTTP Core](https://www.encode.io/httpcore/)*, libraries.
+RESPX2 is a simple, *yet powerful*, utility for mocking out the [HTTPX2](https://www.python-httpx.org/), *and [HTTP Core](https://www.encode.io/httpcore/)*, libraries.
 
-Start by [patching](guide.md#mock-httpx) `HTTPX`, using `respx.mock`, then add request [routes](guide.md#routing-requests) to mock [responses](guide.md#mocking-responses).
+Start by [patching](guide.md#mock-httpx2) `HTTPX2`, using `respx2.mock`, then add request [routes](guide.md#routing-requests) to mock [responses](guide.md#mocking-responses).
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
-from httpx import Response
+from httpx2 import Response
 
 
-@respx.mock
+@respx2.mock
 def test_example():
-    my_route = respx.get("https://foo.bar/").mock(return_value=Response(204))
-    response = httpx.get("https://foo.bar/")
+    my_route = respx2.get("https://foo.bar/").mock(return_value=Response(204))
+    response = httpx2.get("https://foo.bar/")
     assert my_route.called
     assert response.status_code == 204
 ```
@@ -37,25 +37,25 @@ def test_example():
 > Read the [User Guide](guide.md) for a complete walk-through.
 
 
-### pytest + httpx
+### pytest + httpx2
 
-For a neater `pytest` experience, RESPX includes a `respx_mock` *fixture* for easy `HTTPX` mocking, along with an optional `respx` *marker* to fine-tune the mock [settings](api.md#configuration).
+For a neater `pytest` experience, RESPX2 includes a `respx2_mock` *fixture* for easy `HTTPX2` mocking, along with an optional `respx2` *marker* to fine-tune the mock [settings](api.md#configuration).
 
 ``` python
-import httpx
+import httpx2
 import pytest
 
 
-def test_default(respx_mock):
-    respx_mock.get("https://foo.bar/").mock(return_value=httpx.Response(204))
-    response = httpx.get("https://foo.bar/")
+def test_default(respx2_mock):
+    respx2_mock.get("https://foo.bar/").mock(return_value=httpx2.Response(204))
+    response = httpx2.get("https://foo.bar/")
     assert response.status_code == 204
 
 
-@pytest.mark.respx(base_url="https://foo.bar")
-def test_with_marker(respx_mock):
-    respx_mock.get("/baz/").mock(return_value=httpx.Response(204))
-    response = httpx.get("https://foo.bar/baz/")
+@pytest.mark.respx2(base_url="https://foo.bar")
+def test_with_marker(respx2_mock):
+    respx2_mock.get("/baz/").mock(return_value=httpx2.Response(204))
+    response = httpx2.get("https://foo.bar/baz/")
     assert response.status_code == 204
 ```
 
@@ -65,8 +65,8 @@ def test_with_marker(respx_mock):
 Install with pip:
 
 ``` console
-$ pip install respx
+$ pip install respx2
 ```
 
-Requires Python 3.8+ and HTTPX 0.25+.
-See [Changelog](https://github.com/lundberg/respx/blob/master/CHANGELOG.md) for older HTTPX compatibility.
+Requires Python 3.8+ and HTTPX2 0.25+.
+See [Changelog](https://github.com/lundberg/respx/blob/master/CHANGELOG.md) for older HTTPX2 compatibility.

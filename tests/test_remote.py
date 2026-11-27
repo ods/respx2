@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-import respx
+import respx2
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("PASS_THROUGH") is None, reason="Remote pass-through disabled"
@@ -12,15 +12,15 @@ pytestmark = pytest.mark.skipif(
 @pytest.mark.parametrize(
     ("using", "client_lib", "call_count"),
     [
-        ("httpcore", "httpx", 2),  # TODO: AsyncConnectionPool + AsyncHTTPConnection
-        ("httpx", "httpx", 1),
+        ("httpcore", "httpx2", 2),  # TODO: AsyncConnectionPool + AsyncHTTPConnection
+        ("httpx2", "httpx2", 1),
     ],
 )
 def test_remote_pass_through(using, client_lib, call_count):  # pragma: nocover
-    with respx.mock(using=using) as respx_mock:
+    with respx2.mock(using=using) as respx2_mock:
         # Mock pass-through calls
         url = "https://httpbin.org/post"
-        route = respx_mock.post(url, json__foo="bar").pass_through()
+        route = respx2_mock.post(url, json__foo="bar").pass_through()
 
         # Make external pass-through call
         client = __import__(client_lib)
@@ -36,8 +36,8 @@ def test_remote_pass_through(using, client_lib, call_count):  # pragma: nocover
         assert int(response.headers["Content-Length"]) > 0
         assert response.json()["json"] == {"foo": "bar"}
 
-        assert respx_mock.calls.last.request.url == url
-        assert respx_mock.calls.last.has_response is False
+        assert respx2_mock.calls.last.request.url == url
+        assert respx2_mock.calls.last.has_response is False
 
         assert route.call_count == call_count
-        assert respx_mock.calls.call_count == call_count
+        assert respx2_mock.calls.call_count == call_count

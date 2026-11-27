@@ -45,7 +45,7 @@ tasks:
     cmds:
       - echo Deleting environment and artifacts ...
       - rm -rf \
-          .venv .nox .mypy_cache .pytest_cache respx.egg-info .coverage coverage.xml
+          .venv .nox .mypy_cache .pytest_cache respx2.egg-info .coverage coverage.xml
 
   tools:
     internal: true

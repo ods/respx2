@@ -18,7 +18,7 @@ from typing import (
     Union,
 )
 
-import httpx
+import httpx2
 
 URL = Tuple[
     bytes,  # scheme
@@ -30,7 +30,7 @@ Headers = List[Tuple[bytes, bytes]]
 Content = Union[str, bytes, Iterable[bytes], AsyncIterable[bytes]]
 
 HeaderTypes = Union[
-    httpx.Headers,
+    httpx2.Headers,
     Dict[str, str],
     Dict[bytes, bytes],
     Sequence[Tuple[str, str]],
@@ -40,15 +40,15 @@ CookieTypes = Union[Dict[str, str], Sequence[Tuple[str, str]]]
 
 DefaultType = TypeVar("DefaultType", bound=Any)
 
-URLPatternTypes = Union[str, Pattern[str], URL, httpx.URL]
+URLPatternTypes = Union[str, Pattern[str], URL, httpx2.URL]
 QueryParamTypes = Union[
     bytes, str, List[Tuple[str, Any]], Dict[str, Any], Tuple[Tuple[str, Any], ...]
 ]
 
-ResolvedResponseTypes = Optional[Union[httpx.Request, httpx.Response]]
+ResolvedResponseTypes = Optional[Union[httpx2.Request, httpx2.Response]]
 RouteResultTypes = Union[ResolvedResponseTypes, Awaitable[ResolvedResponseTypes]]
 CallableSideEffect = Callable[..., RouteResultTypes]
-SideEffectListTypes = Union[httpx.Response, Exception, Type[Exception]]
+SideEffectListTypes = Union[httpx2.Response, Exception, Type[Exception]]
 SideEffectTypes = Union[
     CallableSideEffect,
     Exception,
@@ -56,7 +56,7 @@ SideEffectTypes = Union[
     Iterator[SideEffectListTypes],
 ]
 
-# Borrowed from HTTPX's "private" types.
+# Borrowed from HTTPX2's "private" types.
 FileContent = Union[IO[bytes], bytes, str]
 FileTypes = Union[
     # file (or bytes)

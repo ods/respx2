@@ -3,21 +3,21 @@ from pathlib import Path
 
 from setuptools import setup
 
-exec(Path("respx", "__version__.py").read_text())  # Load __version__ into locals
+exec(Path("respx2", "__version__.py").read_text())  # Load __version__ into locals
 
 setup(
-    name="respx",
+    name="respx2",
     version=locals()["__version__"],
     license="BSD-3-Clause",
     author="Jonas Lundberg",
     author_email="jonas@5monkeys.se",
     url="https://lundberg.github.io/respx/",
-    keywords=["httpx", "httpcore", "mock", "responses", "requests", "async", "http"],
-    description="A utility for mocking out the Python HTTPX and HTTP Core libraries.",
+    keywords=["httpx2", "httpcore", "mock", "responses", "requests", "async", "http"],
+    description="A utility for mocking out the Python HTTPX2 and HTTP Core libraries.",
     long_description=Path("README.md").read_text("utf-8"),
     long_description_content_type="text/markdown",
     classifiers=[
-        "Development Status :: 5 - Production/Stable",
+        "Development Status :: 3 - Alpha",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: BSD License",
         "Operating System :: OS Independent",
@@ -36,11 +36,11 @@ setup(
         "Changelog": "https://github.com/lundberg/respx/blob/master/CHANGELOG.md",
         "Issues": "https://github.com/lundberg/respx/issues",
     },
-    packages=["respx"],
-    package_data={"respx": ["py.typed"]},
-    entry_points={"pytest11": ["respx = respx.plugin"]},
+    packages=["respx2"],
+    package_data={"respx2": ["py.typed"]},
+    entry_points={"pytest11": ["respx2 = respx2.plugin"]},
     include_package_data=True,
     zip_safe=False,
-    python_requires=">=3.8",
-    install_requires=["httpx>=0.25.0"],
+    python_requires=">=3.11",
+    install_requires=["httpx2"],
 )

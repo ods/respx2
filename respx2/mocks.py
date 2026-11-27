@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, ClassVar, Dict, List, Type
 from unittest import mock
 
 import httpcore
-import httpx
+import httpx2
 
-from respx.patterns import parse_url
+from respx2.patterns import parse_url
 
 from .models import AllMockedAssertionError, PassThrough
 from .transports import TryTransport
@@ -92,7 +92,7 @@ class Mocker(ABC):
         if cls.routers and not force:
             return
 
-        # Stop patching HTTPX
+        # Stop patching HTTPX2
         while cls._patches:
             patch = cls._patches.pop()
             patch.stop()
@@ -105,47 +105,47 @@ class Mocker(ABC):
             cls.start()
 
     @classmethod
-    def handler(cls, httpx_request):
-        httpx_response = None
+    def handler(cls, httpx2_request):
+        httpx2_response = None
         assertion_error = None
         for router in cls.routers:
             try:
-                httpx_response = router.handler(httpx_request)
+                httpx2_response = router.handler(httpx2_request)
             except AllMockedAssertionError as error:
                 assertion_error = error
                 continue
             else:
                 break
-        if assertion_error and not httpx_response:
+        if assertion_error and not httpx2_response:
             raise assertion_error
-        return httpx_response
+        return httpx2_response
 
     @classmethod
-    async def async_handler(cls, httpx_request):
-        httpx_response = None
+    async def async_handler(cls, httpx2_request):
+        httpx2_response = None
         assertion_error = None
         for router in cls.routers:
             try:
-                httpx_response = await router.async_handler(httpx_request)
+                httpx2_response = await router.async_handler(httpx2_request)
             except AllMockedAssertionError as error:
                 assertion_error = error
                 continue
             else:
                 break
-        if assertion_error and not httpx_response:
+        if assertion_error and not httpx2_response:
             raise assertion_error
-        return httpx_response
+        return httpx2_response
 
     @classmethod
     def mock(cls, spec):
         raise NotImplementedError()  # pragma: nocover
 
 
-class HTTPXMocker(Mocker):
-    name = "httpx"
+class HTTPX2Mocker(Mocker):
+    name = "httpx2"
     targets = [
-        "httpx._client.Client",
-        "httpx._client.AsyncClient",
+        "httpx2._client.Client",
+        "httpx2._client.AsyncClient",
     ]
     target_methods = ["_transport_for_url"]
 
@@ -157,7 +157,7 @@ class HTTPXMocker(Mocker):
                 if inspect.iscoroutinefunction(self.request)
                 else cls.handler
             )
-            mock_transport = httpx.MockTransport(handler)
+            mock_transport = httpx2.MockTransport(handler)
             pass_through_transport = spec(self, *args, **kwargs)
             transport = TryTransport([mock_transport, pass_through_transport])
             return transport
@@ -176,7 +176,7 @@ class AbstractRequestMocker(Mocker):
 
         def mock(self, *args, **kwargs):
             kwargs = cls._merge_args_and_kwargs(argspec, args, kwargs)
-            request = cls.to_httpx_request(**kwargs)
+            request = cls.to_httpx2_request(**kwargs)
             request, kwargs = cls.prepare_sync_request(request, **kwargs)
             response = cls._send_sync_request(
                 request, target_spec=spec, instance=self, **kwargs
@@ -185,7 +185,7 @@ class AbstractRequestMocker(Mocker):
 
         async def amock(self, *args, **kwargs):
             kwargs = cls._merge_args_and_kwargs(argspec, args, kwargs)
-            request = cls.to_httpx_request(**kwargs)
+            request = cls.to_httpx2_request(**kwargs)
             request, kwargs = await cls.prepare_async_request(request, **kwargs)
             response = await cls._send_async_request(
                 request, target_spec=spec, instance=self, **kwargs
@@ -207,55 +207,55 @@ class AbstractRequestMocker(Mocker):
         return new_kwargs
 
     @classmethod
-    def _send_sync_request(cls, httpx_request, *, target_spec, instance, **kwargs):
+    def _send_sync_request(cls, httpx2_request, *, target_spec, instance, **kwargs):
         try:
-            httpx_response = cls.handler(httpx_request)
+            httpx2_response = cls.handler(httpx2_request)
         except PassThrough:
             response = target_spec(instance, **kwargs)
         else:
-            response = cls.from_sync_httpx_response(httpx_response, instance, **kwargs)
+            response = cls.from_sync_httpx2_response(httpx2_response, instance, **kwargs)
         return response
 
     @classmethod
     async def _send_async_request(
-        cls, httpx_request, *, target_spec, instance, **kwargs
+        cls, httpx2_request, *, target_spec, instance, **kwargs
     ):
         try:
-            httpx_response = await cls.async_handler(httpx_request)
+            httpx2_response = await cls.async_handler(httpx2_request)
         except PassThrough:
             response = await target_spec(instance, **kwargs)
         else:
-            response = await cls.from_async_httpx_response(
-                httpx_response, instance, **kwargs
+            response = await cls.from_async_httpx2_response(
+                httpx2_response, instance, **kwargs
             )
         return response
 
     @classmethod
-    def prepare_sync_request(cls, httpx_request, **kwargs):
+    def prepare_sync_request(cls, httpx2_request, **kwargs):
         """
         Sync pre-read request body
         """
-        httpx_request.read()
-        return httpx_request, kwargs
+        httpx2_request.read()
+        return httpx2_request, kwargs
 
     @classmethod
-    async def prepare_async_request(cls, httpx_request, **kwargs):
+    async def prepare_async_request(cls, httpx2_request, **kwargs):
         """
         Async pre-read request body
         """
-        await httpx_request.aread()
-        return httpx_request, kwargs
+        await httpx2_request.aread()
+        return httpx2_request, kwargs
 
     @classmethod
-    def to_httpx_request(cls, **kwargs):
+    def to_httpx2_request(cls, **kwargs):
         raise NotImplementedError()  # pragma: nocover
 
     @classmethod
-    def from_sync_httpx_response(cls, httpx_response, target, **kwargs):
+    def from_sync_httpx2_response(cls, httpx2_response, target, **kwargs):
         raise NotImplementedError()  # pragma: nocover
 
     @classmethod
-    async def from_async_httpx_response(cls, httpx_response, target, **kwargs):
+    async def from_async_httpx2_response(cls, httpx2_response, target, **kwargs):
         raise NotImplementedError()  # pragma: nocover
 
 
@@ -272,29 +272,29 @@ class HTTPCoreMocker(AbstractRequestMocker):
     target_methods = ["handle_request", "handle_async_request"]
 
     @classmethod
-    def prepare_sync_request(cls, httpx_request, **kwargs):
+    def prepare_sync_request(cls, httpx2_request, **kwargs):
         """
         Sync pre-read request body, and update transport request arg.
         """
-        httpx_request, kwargs = super().prepare_sync_request(httpx_request, **kwargs)
-        kwargs["request"].stream = httpx_request.stream
-        return httpx_request, kwargs
+        httpx2_request, kwargs = super().prepare_sync_request(httpx2_request, **kwargs)
+        kwargs["request"].stream = httpx2_request.stream
+        return httpx2_request, kwargs
 
     @classmethod
-    async def prepare_async_request(cls, httpx_request, **kwargs):
+    async def prepare_async_request(cls, httpx2_request, **kwargs):
         """
         Async pre-read request body, and update transport request arg.
         """
-        httpx_request, kwargs = await super().prepare_async_request(
-            httpx_request, **kwargs
+        httpx2_request, kwargs = await super().prepare_async_request(
+            httpx2_request, **kwargs
         )
-        kwargs["request"].stream = httpx_request.stream
-        return httpx_request, kwargs
+        kwargs["request"].stream = httpx2_request.stream
+        return httpx2_request, kwargs
 
     @classmethod
-    def to_httpx_request(cls, **kwargs):
+    def to_httpx2_request(cls, **kwargs):
         """
-        Create a `HTTPX` request from transport request arg.
+        Create a `HTTPX2` request from transport request arg.
         """
         request = kwargs["request"]
         method = (
@@ -308,7 +308,7 @@ class HTTPCoreMocker(AbstractRequestMocker):
             request.url.port,
             request.url.target if method != "CONNECT" else b"/",
         )
-        return httpx.Request(
+        return httpx2.Request(
             method,
             parse_url(raw_url),
             headers=request.headers,
@@ -317,23 +317,23 @@ class HTTPCoreMocker(AbstractRequestMocker):
         )
 
     @classmethod
-    def from_sync_httpx_response(cls, httpx_response, target, **kwargs):
+    def from_sync_httpx2_response(cls, httpx2_response, target, **kwargs):
         """
-        Create a `httpcore` response from a `HTTPX` response.
+        Create a `httpcore` response from a `HTTPX2` response.
         """
         return httpcore.Response(
-            status=httpx_response.status_code,
-            headers=httpx_response.headers.raw,
-            content=httpx_response.stream,
-            extensions=httpx_response.extensions,
+            status=httpx2_response.status_code,
+            headers=httpx2_response.headers.raw,
+            content=httpx2_response.stream,
+            extensions=httpx2_response.extensions,
         )
 
     @classmethod
-    async def from_async_httpx_response(cls, httpx_response, target, **kwargs):
+    async def from_async_httpx2_response(cls, httpx2_response, target, **kwargs):
         """
-        Create a `httpcore` response from a `HTTPX` response.
+        Create a `httpcore` response from a `HTTPX2` response.
         """
-        return cls.from_sync_httpx_response(httpx_response, target, **kwargs)
+        return cls.from_sync_httpx2_response(httpx2_response, target, **kwargs)
 
 
 DEFAULT_MOCKER: str = HTTPCoreMocker.name

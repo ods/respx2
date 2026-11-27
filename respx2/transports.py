@@ -12,19 +12,19 @@ from typing import (
 )
 from warnings import warn
 
-import httpx
-from httpx import AsyncBaseTransport, BaseTransport
+import httpx2
+from httpx2 import AsyncBaseTransport, BaseTransport
 
 from .models import PassThrough
 
 if TYPE_CHECKING:
     from .router import Router  # pragma: nocover
 
-RequestHandler = Callable[[httpx.Request], httpx.Response]
-AsyncRequestHandler = Callable[[httpx.Request], Coroutine[None, None, httpx.Response]]
+RequestHandler = Callable[[httpx2.Request], httpx2.Response]
+AsyncRequestHandler = Callable[[httpx2.Request], Coroutine[None, None, httpx2.Response]]
 
 
-class MockTransport(httpx.MockTransport):
+class MockTransport(httpx2.MockTransport):
     _router: Optional["Router"]
 
     def __init__(
@@ -49,7 +49,7 @@ class MockTransport(httpx.MockTransport):
             )
         warn(
             "MockTransport is deprecated. "
-            "Please use `httpx.MockTransport(respx_router.handler)`.",
+            "Please use `httpx2.MockTransport(respx2_router.handler)`.",
             category=DeprecationWarning,
         )
 
@@ -72,7 +72,7 @@ class TryTransport(BaseTransport, AsyncBaseTransport):
     ) -> None:
         self.transports = transports
 
-    def handle_request(self, request: httpx.Request) -> httpx.Response:
+    def handle_request(self, request: httpx2.Request) -> httpx2.Response:
         for transport in self.transports:
             try:
                 transport = cast(BaseTransport, transport)
@@ -82,7 +82,7 @@ class TryTransport(BaseTransport, AsyncBaseTransport):
 
         raise RuntimeError()  # pragma: nocover
 
-    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
         for transport in self.transports:
             try:
                 transport = cast(AsyncBaseTransport, transport)

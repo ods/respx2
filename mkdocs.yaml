@@ -1,5 +1,5 @@
-site_name: RESPX
-site_description: A utility for mocking out the Python HTTPX library.
+site_name: RESPX2
+site_description: A utility for mocking out the Python HTTPX2 library.
 site_url: https://lundberg.github.io/respx/
 
 theme:
@@ -38,7 +38,7 @@ nav:
   - Upgrading: "upgrade.md"
   - Older Versions:
     - 0.14.0:
-      - Mock HTTPX: "versions/0.14.0/mocking.md"
+      - Mock HTTPX2: "versions/0.14.0/mocking.md"
       - Developer Interface: "versions/0.14.0/api.md"
 
 markdown_extensions:

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from respx.utils import SetCookie
+from respx2.utils import SetCookie
 
 
 class TestSetCookie:

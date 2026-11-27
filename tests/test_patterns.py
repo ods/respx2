@@ -2,10 +2,10 @@ import io
 import re
 from unittest.mock import ANY
 
-import httpx
+import httpx2
 import pytest
 
-from respx.patterns import (
+from respx2.patterns import (
     JSON,
     URL,
     Content,
@@ -30,7 +30,7 @@ from respx.patterns import (
 
 def test_bitwise_and():
     pattern = Method("GET") & Host("foo.bar")
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     match = pattern.match(request)
     assert match
     assert bool(match) is True
@@ -52,13 +52,13 @@ def test_bitwise_operators(method, url, expected):
     pattern = (
         (Method("GET") | Method("post") | Method("Patch")) & URL("https://foo.bar/")
     ) | (Method("POST") & ~URL("https://foo.bar/"))
-    request = httpx.Request(method, url)
+    request = httpx2.Request(method, url)
     assert bool(pattern.match(request)) is expected
     assert bool(~pattern.match(request)) is not expected
 
 
 def test_match_context():
-    request = httpx.Request("GET", "https://foo.bar/baz/?ham=spam")
+    request = httpx2.Request("GET", "https://foo.bar/baz/?ham=spam")
     pattern = (
         URL(r"https?://foo.bar/(?P<slug>\w+)/", Lookup.REGEX)
         & URL(r"https://(?P<host>[^/]+)/baz/", Lookup.REGEX)
@@ -71,7 +71,7 @@ def test_match_context():
 
 def test_noop_pattern():
     assert bool(Noop()) is False
-    assert bool(Noop().match(httpx.Request("GET", "https://example.org"))) is True
+    assert bool(Noop().match(httpx2.Request("GET", "https://example.org"))) is True
     assert list(filter(None, [Noop()])) == []
     assert repr(Noop()) == "<Noop>"
     assert isinstance(~Noop(), Noop)
@@ -90,7 +90,7 @@ def test_noop_pattern():
     ],
 )
 def test_m_pattern(kwargs, url, expected):
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     assert bool(M(host="foo.bar", **kwargs).match(request)) is expected
 
 
@@ -105,7 +105,7 @@ def test_m_pattern(kwargs, url, expected):
     ],
 )
 def test_method_pattern(lookup, value, expected):
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     assert bool(Method(value, lookup=lookup).match(request)) is expected
 
 
@@ -117,7 +117,7 @@ def test_method_pattern(lookup, value, expected):
     ],
 )
 def test_headers_pattern(lookup, headers, request_headers, expected):
-    request = httpx.Request(
+    request = httpx2.Request(
         "GET", "http://foo.bar/", headers=request_headers, json={"foo": "bar"}
     )
     assert bool(Headers(headers, lookup=lookup).match(request)) is expected
@@ -140,7 +140,7 @@ def test_headers_pattern_hash():
     ],
 )
 def test_cookies_pattern(lookup, cookies, request_cookies, expected):
-    request = httpx.Request(
+    request = httpx2.Request(
         "GET", "http://foo.bar/", cookies=request_cookies, json={"foo": "bar"}
     )
     assert bool(Cookies(cookies, lookup=lookup).match(request)) is expected
@@ -160,7 +160,7 @@ def test_cookies_pattern__hash():
     ],
 )
 def test_scheme_pattern(lookup, scheme, expected):
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     assert bool(Scheme(scheme, lookup=lookup).match(request)) is expected
 
 
@@ -173,7 +173,7 @@ def test_scheme_pattern(lookup, scheme, expected):
     ],
 )
 def test_host_pattern(lookup, host, expected):
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     assert bool(Host(host, lookup=lookup).match(request)) is expected
 
 
@@ -193,19 +193,19 @@ def test_host_pattern(lookup, host, expected):
     ],
 )
 def test_port_pattern(lookup, port, url, expected):
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     assert bool(Port(port, lookup=lookup).match(request)) is expected
 
 
 def test_path_pattern():
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     assert Path("/").match(request)
 
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     assert Path("/baz/").match(request)
     assert not Path("/ham/").match(request)
 
-    request = httpx.Request("GET", "https://foo.bar/baz/?ham=spam")
+    request = httpx2.Request("GET", "https://foo.bar/baz/?ham=spam")
     assert Path("/baz/").match(request)
     assert not Path("/ham/").match(request)
 
@@ -216,7 +216,7 @@ def test_path_pattern():
     match = Path(re.compile(r"^/ham/"), Lookup.REGEX).match(request)
     assert bool(match) is False
 
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     assert Path(["/egg/", "/baz/"], lookup=Lookup.IN).match(request)
 
     path = Path("/bar/")
@@ -233,7 +233,7 @@ def test_path_pattern():
     [
         (Lookup.CONTAINS, "", "https://foo.bar/", True),
         (Lookup.CONTAINS, "x=1", "https://foo.bar/?x=1", True),
-        (Lookup.CONTAINS, "x=", "https://foo.bar/?x=1", False),  # False by httpx #2354
+        (Lookup.CONTAINS, "x=", "https://foo.bar/?x=1", False),  # False by httpx2 #2354
         (Lookup.CONTAINS, "x=", "https://foo.bar/?x=", True),
         (Lookup.CONTAINS, "y=2", "https://foo.bar/?x=1", False),
         (Lookup.CONTAINS, [("x", "1")], "https://foo.bar/?x=1", True),
@@ -263,7 +263,7 @@ def test_path_pattern():
     ],
 )
 def test_params_pattern(lookup, params, url, expected):
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     assert bool(Params(params, lookup=lookup).match(request)) is expected
 
 
@@ -293,7 +293,7 @@ def test_params_pattern_hash():
     ],
 )
 def test_url_pattern(lookup, value, context, url, expected):
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     match = URL(value, lookup=lookup).match(request)
     assert bool(match) is expected
     assert match.context == context
@@ -322,7 +322,7 @@ def test_url_pattern_hash():
     ],
 )
 def test_content_pattern(lookup, content, expected):
-    request = httpx.Request("POST", "https://foo.bar/", content=b"foobar")
+    request = httpx2.Request("POST", "https://foo.bar/", content=b"foobar")
     match = Content(content, lookup=lookup).match(request)
     assert bool(match) is expected
 
@@ -393,12 +393,12 @@ def test_content_pattern(lookup, content, expected):
     ],
 )
 def test_data_pattern(lookup, data, request_data, expected):
-    request_with_data = httpx.Request(
+    request_with_data = httpx2.Request(
         "POST",
         "https://foo.bar/",
         data=request_data or data,
     )
-    request_with_data_and_files = httpx.Request(
+    request_with_data_and_files = httpx2.Request(
         "POST",
         "https://foo.bar/",
         data=request_data or data,
@@ -530,7 +530,7 @@ def test_data_pattern(lookup, data, request_data, expected):
     ],
 )
 def test_files_pattern(lookup, files, request_files, expected):
-    request = httpx.Request(
+    request = httpx2.Request(
         "POST",
         "https://foo.bar/",
         files=request_files or files,
@@ -570,7 +570,7 @@ def test_files_pattern(lookup, files, request_files, expected):
     ],
 )
 def test_json_pattern(lookup, value, json, expected):
-    request = httpx.Request("POST", "https://foo.bar/", json=json)
+    request = httpx2.Request("POST", "https://foo.bar/", json=json)
     match = JSON(value, lookup=lookup).match(request)
     assert bool(match) is expected
 
@@ -588,7 +588,7 @@ def test_json_pattern(lookup, value, json, expected):
     ],
 )
 def test_json_pattern_path(json, path, value, expected):
-    request = httpx.Request("POST", "https://foo.bar/", json=json)
+    request = httpx2.Request("POST", "https://foo.bar/", json=json)
     pattern = M(**{f"json__{path}": value})
     match = pattern.match(request)
     assert bool(match) is expected

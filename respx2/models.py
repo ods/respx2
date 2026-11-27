@@ -14,9 +14,9 @@ from typing import (
 from unittest import mock
 from warnings import warn
 
-import httpx
+import httpx2
 
-from respx.utils import SetCookie
+from respx2.utils import SetCookie
 
 from .patterns import M, Pattern
 from .types import (
@@ -31,11 +31,11 @@ from .types import (
 )
 
 
-def clone_response(response: httpx.Response, request: httpx.Request) -> httpx.Response:
+def clone_response(response: httpx2.Response, request: httpx2.Request) -> httpx2.Response:
     """
-    Clones a httpx Response for given request.
+    Clones a httpx2 Response for given request.
     """
-    response = httpx.Response(
+    response = httpx2.Response(
         response.status_code,
         headers=response.headers,
         stream=response.stream,
@@ -46,11 +46,11 @@ def clone_response(response: httpx.Response, request: httpx.Request) -> httpx.Re
 
 
 class Call(NamedTuple):
-    request: httpx.Request
-    optional_response: Optional[httpx.Response]
+    request: httpx2.Request
+    optional_response: Optional[httpx2.Response]
 
     @property
-    def response(self) -> httpx.Response:
+    def response(self) -> httpx2.Response:
         if self.optional_response is None:
             raise ValueError(f"{self!r} has no response")
         return self.optional_response
@@ -61,7 +61,7 @@ class Call(NamedTuple):
 
 
 class CallList(list, mock.NonCallableMock):
-    def __init__(self, *args: Sequence[Call], name: Any = "respx") -> None:
+    def __init__(self, *args: Sequence[Call], name: Any = "respx2") -> None:
         super().__init__(*args)
         mock.NonCallableMock.__init__(self, name=name)
 
@@ -78,14 +78,14 @@ class CallList(list, mock.NonCallableMock):
         return self[-1]
 
     def record(
-        self, request: httpx.Request, response: Optional[httpx.Response]
+        self, request: httpx2.Request, response: Optional[httpx2.Response]
     ) -> Call:
         call = Call(request=request, optional_response=response)
         self.append(call)
         return call
 
 
-class MockResponse(httpx.Response):
+class MockResponse(httpx2.Response):
     def __init__(
         self,
         status_code: Optional[int] = None,
@@ -117,7 +117,7 @@ class MockResponse(httpx.Response):
         if cookies:
             if isinstance(cookies, dict):
                 cookies = tuple(cookies.items())
-            self.headers = httpx.Headers(
+            self.headers = httpx2.Headers(
                 (
                     *self.headers.multi_items(),
                     *(
@@ -135,7 +135,7 @@ class Route:
         **lookups: Any,
     ) -> None:
         self._pattern = M(*patterns, **lookups)
-        self._return_value: Optional[httpx.Response] = None
+        self._return_value: Optional[httpx2.Response] = None
         self._side_effect: Optional[SideEffectTypes] = None
         self._pass_through: bool = False
         self._name: Optional[str] = None
@@ -156,15 +156,15 @@ class Route:
         self.side_effect = side_effect
         return side_effect
 
-    def __mod__(self, response: Union[int, Dict[str, Any], httpx.Response]) -> "Route":
+    def __mod__(self, response: Union[int, Dict[str, Any], httpx2.Response]) -> "Route":
         if isinstance(response, int):
-            self.return_value = httpx.Response(status_code=response)
+            self.return_value = httpx2.Response(status_code=response)
 
         elif isinstance(response, dict):
             response.setdefault("status_code", 200)
-            self.return_value = httpx.Response(**response)
+            self.return_value = httpx2.Response(**response)
 
-        elif isinstance(response, httpx.Response):
+        elif isinstance(response, httpx2.Response):
             self.return_value = response
 
         else:
@@ -191,13 +191,13 @@ class Route:
         raise NotImplementedError("Can't change route pattern.")
 
     @property
-    def return_value(self) -> Optional[httpx.Response]:
+    def return_value(self) -> Optional[httpx2.Response]:
         return self._return_value
 
     @return_value.setter
-    def return_value(self, return_value: Optional[httpx.Response]) -> None:
-        if return_value is not None and not isinstance(return_value, httpx.Response):
-            raise TypeError(f"{return_value!r} is not an instance of httpx.Response")
+    def return_value(self, return_value: Optional[httpx2.Response]) -> None:
+        if return_value is not None and not isinstance(return_value, httpx2.Response):
+            raise TypeError(f"{return_value!r} is not an instance of httpx2.Response")
         self.pass_through(False)
         self._return_value = return_value
 
@@ -258,7 +258,7 @@ class Route:
 
     def mock(
         self,
-        return_value: Optional[httpx.Response] = None,
+        return_value: Optional[httpx2.Response] = None,
         *,
         side_effect: Optional[
             Union[SideEffectTypes, Sequence[SideEffectListTypes]]
@@ -278,7 +278,7 @@ class Route:
         text: Optional[str] = None,
         html: Optional[str] = None,
         json: Any = None,
-        stream: Optional[Union[httpx.SyncByteStream, httpx.AsyncByteStream]] = None,
+        stream: Optional[Union[httpx2.SyncByteStream, httpx2.AsyncByteStream]] = None,
         content_type: Optional[str] = None,
         http_version: Optional[str] = None,
         **kwargs: Any,
@@ -316,9 +316,9 @@ class Route:
 
     def _next_side_effect(
         self,
-    ) -> Union[CallableSideEffect, Exception, Type[Exception], httpx.Response]:
+    ) -> Union[CallableSideEffect, Exception, Type[Exception], httpx2.Response]:
         assert self._side_effect is not None
-        effect: Union[CallableSideEffect, Exception, Type[Exception], httpx.Response]
+        effect: Union[CallableSideEffect, Exception, Type[Exception], httpx2.Response]
         if isinstance(self._side_effect, Iterator):
             effect = next(self._side_effect)
         else:
@@ -327,7 +327,7 @@ class Route:
         return effect
 
     def _call_side_effect(
-        self, effect: CallableSideEffect, request: httpx.Request, **kwargs: Any
+        self, effect: CallableSideEffect, request: httpx2.Request, **kwargs: Any
     ) -> RouteResultTypes:
         # Add route kwarg if the side effect wants it
         argspec = inspect.getfullargspec(effect)
@@ -346,18 +346,18 @@ class Route:
         if (
             result
             and not inspect.isawaitable(result)
-            and not isinstance(result, (httpx.Response, httpx.Request))
+            and not isinstance(result, (httpx2.Response, httpx2.Request))
         ):
             raise TypeError(
-                f"Side effects must return; either a `httpx.Response`,"
-                f"a `httpx.Request` for pass-through, "
+                f"Side effects must return; either a `httpx2.Response`,"
+                f"a `httpx2.Request` for pass-through, "
                 f"or `None` for a non-match. Got {result!r}"
             )
 
         return result
 
     def _resolve_side_effect(
-        self, request: httpx.Request, **kwargs: Any
+        self, request: httpx2.Request, **kwargs: Any
     ) -> RouteResultTypes:
         effect = self._next_side_effect()
 
@@ -372,7 +372,7 @@ class Route:
                 self,
                 origin=(
                     effect("Mock Error", request=request)
-                    if issubclass(effect, httpx.RequestError)
+                    if issubclass(effect, httpx2.RequestError)
                     else effect()
                 ),
             )
@@ -385,7 +385,7 @@ class Route:
         # Resolved effect is a mocked response
         return effect
 
-    def resolve(self, request: httpx.Request, **kwargs: Any) -> RouteResultTypes:
+    def resolve(self, request: httpx2.Request, **kwargs: Any) -> RouteResultTypes:
         result: RouteResultTypes = None
 
         if self._side_effect:
@@ -398,15 +398,15 @@ class Route:
 
         else:
             # Auto mock a new response
-            result = httpx.Response(200, request=request)
+            result = httpx2.Response(200, request=request)
 
-        if isinstance(result, httpx.Response) and not result._request:
+        if isinstance(result, httpx2.Response) and not result._request:
             # Clone reused Response for immutability
             result = clone_response(result, request)
 
         return result
 
-    def match(self, request: httpx.Request) -> RouteResultTypes:
+    def match(self, request: httpx2.Request) -> RouteResultTypes:
         """
         Matches and resolves request with given patterns and optional side effect.
 
@@ -538,7 +538,7 @@ class SideEffectError(Exception):
 
 
 class PassThrough(Exception):
-    def __init__(self, message: str, *, request: httpx.Request, origin: Route) -> None:
+    def __init__(self, message: str, *, request: httpx2.Request, origin: Route) -> None:
         super().__init__(message)
         self.request = request
         self.origin = origin

@@ -18,7 +18,7 @@ from typing import (
 )
 from urllib.parse import parse_qsl
 
-import httpx
+import httpx2
 
 
 class MultiItems(defaultdict):
@@ -78,7 +78,7 @@ def _parse_urlencoded_data(content: bytes, *, encoding: str) -> MultiItems:
     )
 
 
-def decode_data(request: httpx.Request) -> Tuple[MultiItems, MultiItems]:
+def decode_data(request: httpx2.Request) -> Tuple[MultiItems, MultiItems]:
     content = request.read()
     content_type = request.headers.get("Content-Type", "")
 

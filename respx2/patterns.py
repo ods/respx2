@@ -25,9 +25,9 @@ from typing import (
 )
 from unittest.mock import ANY
 
-import httpx
+import httpx2
 
-from respx.utils import MultiItems, decode_data
+from respx2.utils import MultiItems, decode_data
 
 from .types import (
     URL as RawURL,
@@ -137,7 +137,7 @@ class Pattern(ABC):
         """
         return value
 
-    def parse(self, request: httpx.Request) -> Any:  # pragma: nocover
+    def parse(self, request: httpx2.Request) -> Any:  # pragma: nocover
         """
         Parse and return request value to match with pattern value.
         """
@@ -146,7 +146,7 @@ class Pattern(ABC):
     def strip_base(self, value: Any) -> Any:  # pragma: nocover
         return value
 
-    def match(self, request: httpx.Request) -> Match:
+    def match(self, request: httpx2.Request) -> Match:
         try:
             value = self.parse(request)
         except Exception:
@@ -195,7 +195,7 @@ class Noop(Pattern):
         # Treat this pattern as non-existent, e.g. when filtering or conditioning
         return False
 
-    def match(self, request: httpx.Request) -> Match:
+    def match(self, request: httpx2.Request) -> Match:
         # If this pattern is part of a combined pattern, always be truthy, i.e. noop
         return Match(True)
 
@@ -222,7 +222,7 @@ class _And(Pattern):
         yield from a
         yield from b
 
-    def match(self, request: httpx.Request) -> Match:
+    def match(self, request: httpx2.Request) -> Match:
         a, b = self.value
         a_match = a.match(request)
         if not a_match:
@@ -245,7 +245,7 @@ class _Or(Pattern):
         yield from a
         yield from b
 
-    def match(self, request: httpx.Request) -> Match:
+    def match(self, request: httpx2.Request) -> Match:
         a, b = self.value
         match = a.match(request)
         if not match:
@@ -262,7 +262,7 @@ class _Invert(Pattern):
     def __iter__(self):
         yield from self.value
 
-    def match(self, request: httpx.Request) -> Match:
+    def match(self, request: httpx2.Request) -> Match:
         return ~self.value.match(request)
 
 
@@ -279,7 +279,7 @@ class Method(Pattern):
             value = tuple(v.upper() for v in value)
         return value
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         return request.method
 
 
@@ -343,12 +343,12 @@ class MultiItemsMixin:
 class Headers(MultiItemsMixin, Pattern):
     key = "headers"
     lookups = (Lookup.CONTAINS, Lookup.EQUAL)
-    value: httpx.Headers
+    value: httpx2.Headers
 
-    def clean(self, value: HeaderTypes) -> httpx.Headers:
-        return httpx.Headers(value)
+    def clean(self, value: HeaderTypes) -> httpx2.Headers:
+        return httpx2.Headers(value)
 
-    def parse(self, request: httpx.Request) -> httpx.Headers:
+    def parse(self, request: httpx2.Request) -> httpx2.Headers:
         return request.headers
 
 
@@ -366,7 +366,7 @@ class Cookies(Pattern):
 
         return set(value)
 
-    def parse(self, request: httpx.Request) -> Set[Tuple[str, str]]:
+    def parse(self, request: httpx2.Request) -> Set[Tuple[str, str]]:
         headers = request.headers
 
         cookie_header = headers.get("cookie")
@@ -395,7 +395,7 @@ class Scheme(Pattern):
             value = tuple(v.lower() for v in value)
         return value
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         return request.url.scheme
 
 
@@ -411,7 +411,7 @@ class Host(Pattern):
             value = re.compile(value)
         return value
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         return request.url.host
 
 
@@ -420,7 +420,7 @@ class Port(Pattern):
     lookups = (Lookup.EQUAL, Lookup.IN)
     value: Optional[int]
 
-    def parse(self, request: httpx.Request) -> Optional[int]:
+    def parse(self, request: httpx2.Request) -> Optional[int]:
         scheme = request.url.scheme
         port = request.url.port
         scheme_port = get_scheme_port(scheme)
@@ -436,8 +436,8 @@ class Path(Pattern):
         self, value: Union[str, RegexPattern[str]]
     ) -> Union[str, RegexPattern[str]]:
         if self.lookup in (Lookup.EQUAL, Lookup.STARTS_WITH) and isinstance(value, str):
-            # Percent encode path, i.e. revert parsed path by httpx.URL.
-            # Borrowed from HTTPX's "private" quote and percent_encode utilities.
+            # Percent encode path, i.e. revert parsed path by httpx2.URL.
+            # Borrowed from HTTPX2's "private" quote and percent_encode utilities.
             path = "".join(
                 char
                 if char
@@ -450,12 +450,12 @@ class Path(Pattern):
             # https://github.com/lundberg/respx/issues/273
             if not path.startswith("/"):
                 path = f"/{path}"
-            value = httpx.URL(path).path
+            value = httpx2.URL(path).path
         elif self.lookup is Lookup.REGEX and isinstance(value, str):
             value = re.compile(value)
         return value
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         return request.url.path
 
     def strip_base(self, value: str) -> str:
@@ -468,14 +468,14 @@ class Path(Pattern):
 class Params(MultiItemsMixin, Pattern):
     key = "params"
     lookups = (Lookup.CONTAINS, Lookup.EQUAL)
-    value: httpx.QueryParams
+    value: httpx2.QueryParams
 
-    def clean(self, value: QueryParamTypes) -> httpx.QueryParams:
-        return httpx.QueryParams(value)
+    def clean(self, value: QueryParamTypes) -> httpx2.QueryParams:
+        return httpx2.QueryParams(value)
 
-    def parse(self, request: httpx.Request) -> httpx.QueryParams:
+    def parse(self, request: httpx2.Request) -> httpx2.QueryParams:
         query = request.url.query
-        return httpx.QueryParams(query)
+        return httpx2.QueryParams(query)
 
 
 class URL(Pattern):
@@ -489,7 +489,7 @@ class URL(Pattern):
 
     def clean(self, value: URLPatternTypes) -> Union[str, RegexPattern[str]]:
         url: Union[str, RegexPattern[str]]
-        if self.lookup is Lookup.EQUAL and isinstance(value, (str, tuple, httpx.URL)):
+        if self.lookup is Lookup.EQUAL and isinstance(value, (str, tuple, httpx2.URL)):
             _url = parse_url(value)
             _url = self._ensure_path(_url)
             url = str(_url)
@@ -501,19 +501,19 @@ class URL(Pattern):
             raise ValueError(f"Invalid url: {value!r}")
         return url
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         url = request.url
         url = self._ensure_path(url)
         return str(url)
 
-    def _ensure_path(self, url: httpx.URL) -> httpx.URL:
+    def _ensure_path(self, url: httpx2.URL) -> httpx2.URL:
         if not url._uri_reference.path:
             url = url.copy_with(path="/")
         return url
 
 
 class ContentMixin:
-    def parse(self, request: httpx.Request) -> Any:
+    def parse(self, request: httpx2.Request) -> Any:
         content = request.read()
         return content
 
@@ -540,7 +540,7 @@ class JSON(ContentMixin, PathPattern):
     def clean(self, value: Union[str, List, Dict]) -> str:
         return self.hash(value)
 
-    def parse(self, request: httpx.Request) -> str:
+    def parse(self, request: httpx2.Request) -> str:
         content = super().parse(request)
         json = jsonlib.loads(content.decode("utf-8"))
 
@@ -581,7 +581,7 @@ class Data(MultiItemsMixin, Pattern):
             (key, self._normalize_value(value)) for key, value in value.items()
         )
 
-    def parse(self, request: httpx.Request) -> Any:
+    def parse(self, request: httpx2.Request) -> Any:
         data, _ = decode_data(request)
         return data
 
@@ -592,7 +592,7 @@ class Files(MultiItemsMixin, Pattern):
     value: MultiItems
 
     def _normalize_file_value(self, value: FileTypes) -> Tuple[Tuple[Any, Any]]:
-        # Mimic httpx `FileField` to normalize `files` kwarg to shortest tuple style
+        # Mimic httpx2 `FileField` to normalize `files` kwarg to shortest tuple style
         if isinstance(value, tuple):
             filename, fileobj = value[:2]
         else:
@@ -628,7 +628,7 @@ class Files(MultiItemsMixin, Pattern):
         )
         return files
 
-    def parse(self, request: httpx.Request) -> Any:
+    def parse(self, request: httpx2.Request) -> Any:
         _, files = decode_data(request)
         return files
 
@@ -690,11 +690,11 @@ def combine(patterns: Sequence[Pattern], op: Callable = operator.and_) -> Patter
     return reduce(op, patterns)
 
 
-def parse_url(value: Union[httpx.URL, str, RawURL]) -> httpx.URL:
-    url: Union[httpx.URL, str]
+def parse_url(value: Union[httpx2.URL, str, RawURL]) -> httpx2.URL:
+    url: Union[httpx2.URL, str]
 
     if isinstance(value, tuple):
-        # Handle "raw" httpcore urls. Borrowed from HTTPX prior to #2241
+        # Handle "raw" httpcore urls. Borrowed from HTTPX2 prior to #2241
         raw_scheme, raw_host, port, raw_path = value
         scheme = raw_scheme.decode("ascii")
         host = raw_host.decode("ascii")
@@ -709,7 +709,7 @@ def parse_url(value: Union[httpx.URL, str, RawURL]) -> httpx.URL:
     else:
         url = value
 
-    return httpx.URL(url)
+    return httpx2.URL(url)
 
 
 def parse_url_patterns(
@@ -728,7 +728,7 @@ def parse_url_patterns(
     if url.scheme and url.scheme != "all":
         bases[Scheme.key] = Scheme(url.scheme)
     if url.host:
-        # NOTE: Host regex patterns borrowed from HTTPX source to support proxy format
+        # NOTE: Host regex patterns borrowed from HTTPX2 source to support proxy format
         if url.host.startswith("*."):
             domain = re.escape(url.host[2:])
             regex = re.compile(f"^.+\\.{domain}$")

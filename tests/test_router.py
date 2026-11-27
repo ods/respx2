@@ -1,18 +1,18 @@
 import warnings
 
 import httpcore
-import httpx
+import httpx2
 import pytest
 
-from respx import Route, Router
-from respx.models import AllMockedAssertionError, PassThrough, RouteList
-from respx.patterns import Host, M, Method
+from respx2 import Route, Router
+from respx2.models import AllMockedAssertionError, PassThrough, RouteList
+from respx2.patterns import Host, M, Method
 
 
 async def test_empty_router():
     router = Router()
 
-    request = httpx.Request("GET", "https://example.org/")
+    request = httpx2.Request("GET", "https://example.org/")
     with pytest.raises(AllMockedAssertionError):
         router.resolve(request)
 
@@ -23,17 +23,17 @@ async def test_empty_router():
 async def test_empty_router__auto_mocked():
     router = Router(assert_all_mocked=False)
 
-    request = httpx.Request("GET", "https://example.org/")
+    request = httpx2.Request("GET", "https://example.org/")
     resolved = router.resolve(request)
 
     assert resolved.route is None
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     assert resolved.response.status_code == 200
 
     resolved = await router.aresolve(request)
 
     assert resolved.route is None
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     assert resolved.response.status_code == 200
 
 
@@ -56,13 +56,13 @@ def test_resolve(args, kwargs, expected):
     router = Router(assert_all_mocked=False)
     route = router.route(*args, **kwargs).respond(status_code=201)
 
-    request = httpx.Request(
+    request = httpx2.Request(
         "GET", "https://foo.bar/baz/", cookies={"foo": "bar", "ham": "spam"}
     )
     resolved = router.resolve(request)
 
     assert bool(resolved.route is route) is expected
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     if expected:
         assert bool(resolved.response.status_code == 201) is expected
     else:
@@ -73,7 +73,7 @@ def test_pass_through():
     router = Router(assert_all_mocked=False)
     route = router.get("https://foo.bar/", path="/baz/").pass_through()
 
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     with pytest.raises(PassThrough) as exc_info:
         router.resolve(request)
 
@@ -104,11 +104,11 @@ def test_base_url(url, lookups, expected):
     router = Router(base_url="https://foo.bar/api/", assert_all_mocked=False)
     route = router.get(**lookups).respond(201)
 
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     resolved = router.resolve(request)
 
     assert bool(resolved.route is route) is expected
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     if expected:
         assert bool(resolved.response.status_code == 201) is expected
     else:
@@ -139,7 +139,7 @@ def test_base_url(url, lookups, expected):
 def test_url_pattern_lookup(lookups, url, expected):
     router = Router(assert_all_mocked=False)
     route = router.get(**lookups) % 418
-    request = httpx.Request("GET", url)
+    request = httpx2.Request("GET", url)
     response = router.handler(request)
     assert bool(response.status_code == 418) is expected
     assert route.called is expected
@@ -150,24 +150,24 @@ def test_mod_response():
     route1a = router.get("https://foo.bar/baz/") % 409
     route1b = router.get("https://foo.bar/baz/") % 404
     route2 = router.get("https://foo.bar") % dict(status_code=201)
-    route3 = router.post("https://fox.zoo/") % httpx.Response(401, json={"error": "x"})
+    route3 = router.post("https://fox.zoo/") % httpx2.Response(401, json={"error": "x"})
 
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     resolved = router.resolve(request)
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     assert resolved.response.status_code == 404
     assert resolved.route is route1b
     assert route1a is route1b
 
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     resolved = router.resolve(request)
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     assert resolved.response.status_code == 201
     assert resolved.route is route2
 
-    request = httpx.Request("POST", "https://fox.zoo/")
+    request = httpx2.Request("POST", "https://fox.zoo/")
     resolved = router.resolve(request)
-    assert isinstance(resolved.response, httpx.Response)
+    assert isinstance(resolved.response, httpx2.Response)
     assert resolved.response.status_code == 401
     assert resolved.response.json() == {"error": "x"}
     assert resolved.route is route3
@@ -180,11 +180,11 @@ async def test_async_side_effect():
     router = Router()
 
     async def effect(request):
-        return httpx.Response(204)
+        return httpx2.Response(204)
 
     router.get("https://foo.bar/").mock(side_effect=effect)
 
-    request = httpx.Request("GET", "https://foo.bar/")
+    request = httpx2.Request("GET", "https://foo.bar/")
     response = await router.async_handler(request)
     assert response.status_code == 204
 
@@ -193,30 +193,30 @@ def test_side_effect_no_match():
     router = Router()
 
     def no_match(request):
-        request.respx_was_here = True
+        request.respx2_was_here = True
         return None
 
     router.get(url__startswith="https://foo.bar/").mock(side_effect=no_match)
-    router.get(url__eq="https://foo.bar/baz/").mock(return_value=httpx.Response(204))
+    router.get(url__eq="https://foo.bar/baz/").mock(return_value=httpx2.Response(204))
 
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     response = router.handler(request)
     assert response.status_code == 204
-    assert response.request.respx_was_here is True  # type: ignore[attr-defined]
+    assert response.request.respx2_was_here is True  # type: ignore[attr-defined]
 
 
 def test_side_effect_with_route_kwarg():
     router = Router()
 
     def foobar(request, route, slug):
-        response = httpx.Response(201, json={"id": route.call_count + 1, "slug": slug})
+        response = httpx2.Response(201, json={"id": route.call_count + 1, "slug": slug})
         if route.call_count > 0:
-            route.mock(return_value=httpx.Response(501))
+            route.mock(return_value=httpx2.Response(501))
         return response
 
     router.post(path__regex=r"/(?P<slug>\w+)/").mock(side_effect=foobar)
 
-    request = httpx.Request("POST", "https://foo.bar/baz/")
+    request = httpx2.Request("POST", "https://foo.bar/baz/")
     response = router.handler(request)
     assert response.status_code == 201
     assert response.json() == {"id": 1, "slug": "baz"}
@@ -234,12 +234,12 @@ def test_side_effect_with_reserved_route_kwarg():
 
     def foobar(request, route):
         assert isinstance(route, Route)
-        return httpx.Response(202)
+        return httpx2.Response(202)
 
     router.get(path__regex=r"/(?P<route>\w+)/").mock(side_effect=foobar)
 
     with warnings.catch_warnings(record=True) as w:
-        request = httpx.Request("GET", "https://foo.bar/baz/")
+        request = httpx2.Request("GET", "https://foo.bar/baz/")
         response = router.handler(request)
         assert response.status_code == 202
         assert len(w) == 1
@@ -248,30 +248,30 @@ def test_side_effect_with_reserved_route_kwarg():
 def test_side_effect_list():
     router = Router()
     route = router.get("https://foo.bar/").mock(
-        return_value=httpx.Response(409),
-        side_effect=[httpx.Response(404), httpcore.NetworkError, httpx.Response(201)],
+        return_value=httpx2.Response(409),
+        side_effect=[httpx2.Response(404), httpcore.NetworkError, httpx2.Response(201)],
     )
 
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 404
     assert response.request == request
 
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     with pytest.raises(httpcore.NetworkError):
         router.handler(request)
 
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 201
     assert response.request == request
 
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     with pytest.raises(StopIteration):
         router.handler(request)
 
     route.side_effect = None
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 409
     assert response.request == request
@@ -279,20 +279,20 @@ def test_side_effect_list():
 
 def test_side_effect_exception():
     router = Router()
-    router.get("https://foo.bar/").mock(side_effect=httpx.ConnectError)
+    router.get("https://foo.bar/").mock(side_effect=httpx2.ConnectError)
     router.get("https://ham.spam/").mock(side_effect=httpcore.NetworkError)
     router.get("https://egg.plant/").mock(side_effect=httpcore.NetworkError())
 
-    request = httpx.Request("GET", "https://foo.bar")
-    with pytest.raises(httpx.ConnectError) as e:
+    request = httpx2.Request("GET", "https://foo.bar")
+    with pytest.raises(httpx2.ConnectError) as e:
         router.handler(request)
     assert e.value.request == request
 
-    request = httpx.Request("GET", "https://ham.spam")
+    request = httpx2.Request("GET", "https://ham.spam")
     with pytest.raises(httpcore.NetworkError):
         router.handler(request)
 
-    request = httpx.Request("GET", "https://egg.plant")
+    request = httpx2.Request("GET", "https://egg.plant")
     with pytest.raises(httpcore.NetworkError):
         router.handler(request)
 
@@ -302,18 +302,18 @@ def test_side_effect_decorator():
 
     @router.route(host="ham.spam", path__regex=r"/(?P<slug>\w+)/")
     def foobar(request, slug):
-        return httpx.Response(200, json={"slug": slug})
+        return httpx2.Response(200, json={"slug": slug})
 
     @router.post("https://example.org/")
     def example(request):
-        return httpx.Response(201, json={"message": "OK"})
+        return httpx2.Response(201, json={"message": "OK"})
 
-    request = httpx.Request("GET", "https://ham.spam/egg/")
+    request = httpx2.Request("GET", "https://ham.spam/egg/")
     response = router.handler(request)
     assert response.status_code == 200
     assert response.json() == {"slug": "egg"}
 
-    request = httpx.Request("POST", "https://example.org/")
+    request = httpx2.Request("POST", "https://example.org/")
     response = router.handler(request)
     assert response.status_code == 201
     assert response.json() == {"message": "OK"}
@@ -327,9 +327,9 @@ def test_rollback():
 
     router.snapshot()  # 1. get 404
 
-    route.return_value = httpx.Response(200)
+    route.return_value = httpx2.Response(200)
     router.post("https://foo.bar/").mock(
-        side_effect=[httpx.Response(400), httpx.Response(201)]
+        side_effect=[httpx2.Response(400), httpx2.Response(201)]
     )
 
     router.snapshot()  # 2. get 200, post
@@ -339,12 +339,12 @@ def test_rollback():
     assert _route is route
     assert route.name == "foobar"
     assert route.pattern != pattern  # type: ignore[unreachable]
-    route.return_value = httpx.Response(418)
-    request = httpx.Request("GET", "https://foo.bar/baz/")
+    route.return_value = httpx2.Response(418)
+    request = httpx2.Request("GET", "https://foo.bar/baz/")
     response = router.handler(request)
     assert response.status_code == 418
 
-    request = httpx.Request("POST", "https://foo.bar")
+    request = httpx2.Request("POST", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 400
 
@@ -369,13 +369,13 @@ def test_rollback():
     assert route.call_count == 0
     assert route.return_value.status_code == 200
 
-    request = httpx.Request("GET", "https://foo.bar")
+    request = httpx2.Request("GET", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 200
 
     router.rollback()  # 2. get 404, post
 
-    request = httpx.Request("POST", "https://foo.bar")
+    request = httpx2.Request("POST", "https://foo.bar")
     response = router.handler(request)
     assert response.status_code == 400
     assert len(router.routes) == 2

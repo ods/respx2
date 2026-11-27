@@ -6,12 +6,12 @@
 
 Creates a mock `Router` instance, ready to be used as decorator/manager for activation.
 
-> <code>respx.<strong>mock</strong>(assert_all_mocked=True, *assert_all_called=True, base_url=None*)</strong></code>
+> <code>respx2.<strong>mock</strong>(assert_all_mocked=True, *assert_all_called=True, base_url=None*)</strong></code>
 >
 > **Parameters:**
 >
 > * **assert_all_mocked** - *(optional) bool - default: `True`*  
->   Asserts that all sent and captured `HTTPX` requests are routed and mocked.  
+>   Asserts that all sent and captured `HTTPX2` requests are routed and mocked.  
 >   If disabled, all non-routed requests will be auto mocked with status code `200`.  
 > * **assert_all_called** - *(optional) bool - default: `True`*  
 >   Asserts that all added and mocked routes were called when exiting context.  
@@ -21,17 +21,17 @@ Creates a mock `Router` instance, ready to be used as decorator/manager for acti
 > **Returns:** `Router`
 
 !!! note "NOTE"
-    When using the *default* mock router `respx.mock`, *without settings*, `assert_all_called` is **disabled**.
+    When using the *default* mock router `respx2.mock`, *without settings*, `assert_all_called` is **disabled**.
 
 !!! tip "pytest"
-    Use the `@pytest.mark.respx(...)` marker with these parameters to configure the `respx_mock` [pytest fixture](examples.md#built-in-marker).
+    Use the `@pytest.mark.respx2(...)` marker with these parameters to configure the `respx2_mock` [pytest fixture](examples.md#built-in-marker).
 
 
 ### .route()
 
 Adds a new, *optionally named*, `Route` with given [patterns](#patterns) *and/or* [lookups](#lookups) combined, using the [AND](#and) operator.
 
-> <code>respx.<strong>route</strong>(*\*patterns, name=None, \*\*lookups*)</strong></code>
+> <code>respx2.<strong>route</strong>(*\*patterns, name=None, \*\*lookups*)</strong></code>
 >
 > **Parameters:**
 >
@@ -46,25 +46,25 @@ Adds a new, *optionally named*, `Route` with given [patterns](#patterns) *and/or
 
 ### .get(), .post(), ...
 
-HTTP method helpers to add routes, mimicking the [HTTPX Helper Functions](https://www.python-httpx.org/api/#helper-functions).
+HTTP method helpers to add routes, mimicking the [HTTPX2 Helper Functions](https://www.python-httpx.org/api/#helper-functions).
 
-> <code>respx.<strong>get</strong>(*url, name=None, \*\*lookups*)</strong></code>
+> <code>respx2.<strong>get</strong>(*url, name=None, \*\*lookups*)</strong></code>
 
-> <code>respx.<strong>options</strong>(...)</strong></code>
+> <code>respx2.<strong>options</strong>(...)</strong></code>
 
-> <code>respx.<strong>head</strong>(...)</strong></code>
+> <code>respx2.<strong>head</strong>(...)</strong></code>
 
-> <code>respx.<strong>post</strong>(...)</strong></code>
+> <code>respx2.<strong>post</strong>(...)</strong></code>
 
-> <code>respx.<strong>put</strong>(...)</strong></code>
+> <code>respx2.<strong>put</strong>(...)</strong></code>
 
-> <code>respx.<strong>patch</strong>(...)</strong></code>
+> <code>respx2.<strong>patch</strong>(...)</strong></code>
 
-> <code>respx.<strong>delete</strong>(...)</strong></code>
+> <code>respx2.<strong>delete</strong>(...)</strong></code>
 >
 > **Parameters:**
 >
-> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx.URL*  
+> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx2.URL*  
 >   Request URL to match, *full or partial*, turned into a [URL](#url) pattern.
 > * **name** - *(optional) str*  
 >   Name this route.
@@ -73,18 +73,18 @@ HTTP method helpers to add routes, mimicking the [HTTPX Helper Functions](https:
 >
 > **Returns:** `Route`
 ``` python
-respx.get("https://example.org/", params={"foo": "bar"}, ...)
+respx2.get("https://example.org/", params={"foo": "bar"}, ...)
 ```
 
 ### .request()
 
-> <code>respx.<strong>request</strong>(*method, url, name=None, \*\*lookups*)</strong></code>
+> <code>respx2.<strong>request</strong>(*method, url, name=None, \*\*lookups*)</strong></code>
 >
 > **Parameters:**
 >
 > * **method** - *str*  
 >   Request HTTP method to match.
-> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx.URL*  
+> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx2.URL*  
 >   Request URL to match, *full or partial*, turned into a [URL](#url) pattern.
 > * **name** - *(optional) str*  
 >   Name this route.
@@ -93,7 +93,7 @@ respx.get("https://example.org/", params={"foo": "bar"}, ...)
 >
 > **Returns:** `Route`
 ``` python
-respx.request("GET", "https://example.org/", params={"foo": "bar"}, ...)
+respx2.request("GET", "https://example.org/", params={"foo": "bar"}, ...)
 ```
 
 ---
@@ -109,15 +109,15 @@ Mock a route's response or side effect.
 > **Parameters:**
 >
 > * **return_value** - *(optional) [Response](#response)*  
->   HTTPX Response to mock and return.
-> * **side_effect** - *(optional) Callable | Exception | Iterable of httpx.Response/Exception*  
+>   HTTPX2 Response to mock and return.
+> * **side_effect** - *(optional) Callable | Exception | Iterable of httpx2.Response/Exception*  
 >   [Side effect](guide.md#mock-with-a-side-effect) to call, exception to raise or stacked responses to respond with in order.
 >
 > **Returns:** `Route`
 
 ### .return_value
 
-Setter for the `HTTPX` [Response](#response) to return.
+Setter for the `HTTPX2` [Response](#response) to return.
 
 > <code>route.**return_value** = Response(204)</code>
 
@@ -131,7 +131,7 @@ Setter for the [side effect](guide.md#mock-with-a-side-effect) to trigger.
 
 ### .respond()
 
-Shortcut for creating and mocking a `HTTPX` [Response](#response).
+Shortcut for creating and mocking a `HTTPX2` [Response](#response).
 
 > <code>route.<strong>respond</strong>(*status_code=200, headers=None, cookies=None, content=None, text=None, html=None, json=None, stream=None, content_type=None*)</strong></code>
 >
@@ -174,15 +174,15 @@ Shortcut for creating and mocking a `HTTPX` [Response](#response).
 ## Response
 
 !!! note "NOTE"
-    This is a partial reference for how to the instantiate the **HTTPX** `Response`class, e.g. *not* a RESPX class.
+    This is a partial reference for how to the instantiate the **HTTPX2** `Response`class, e.g. *not* a RESPX2 class.
 
-> <code>httpx.<strong>Response</strong>(*status_code, headers=None, content=None, text=None, html=None, json=None, stream=None*)</strong></code>
+> <code>httpx2.<strong>Response</strong>(*status_code, headers=None, content=None, text=None, html=None, json=None, stream=None*)</strong></code>
 >
 > **Parameters:**
 >
 > * **status_code** - *int*  
 >   HTTP status code.
-> * **headers** - *(optional) dict | httpx.Headers*  
+> * **headers** - *(optional) dict | httpx2.Headers*  
 >   HTTP headers.
 > * **content** - *(optional) bytes | str | Iterable[bytes]*  
 >   Raw content.
@@ -196,7 +196,7 @@ Shortcut for creating and mocking a `HTTPX` [Response](#response).
 >   Content *stream*.
 
 !!! tip "Cookies"
-    Use [respx.SetCookie(...)](#setcookie) to produce `Set-Cookie` headers.
+    Use [respx2.SetCookie(...)](#setcookie) to produce `Set-Cookie` headers.
 
 ---
 
@@ -204,12 +204,12 @@ Shortcut for creating and mocking a `HTTPX` [Response](#response).
 
 A utility to render a `("Set-Cookie", <cookie header value>)` tuple. See route [respond](#respond) shortcut for alternative use.
 
-> <code>respx.<strong>SetCookie</strong>(*name, value, path=None, domain=None, expires=None, max_age=None, http_only=False, same_site=None, secure=False, partitioned=False*)</strong></code>
+> <code>respx2.<strong>SetCookie</strong>(*name, value, path=None, domain=None, expires=None, max_age=None, http_only=False, same_site=None, secure=False, partitioned=False*)</strong></code>
 
 ``` python
-import respx
-respx.post("https://example.org/").mock(
-    return_value=httpx.Response(200, headers=[SetCookie("foo", "bar")])
+import respx2
+respx2.post("https://example.org/").mock(
+    return_value=httpx2.Response(200, headers=[SetCookie("foo", "bar")])
 )
 ```
 
@@ -232,10 +232,10 @@ Creates a reusable pattern, combining multiple arguments using the [AND](#and) o
 >
 > **Returns:** `Pattern`
 ``` python
-import respx
-from respx.patterns import M
+import respx2
+from respx2.patterns import M
 pattern = M(host="example.org")
-respx.route(pattern)
+respx2.route(pattern)
 ```
 > See [operators](#operators) for advanced usage.
 
@@ -246,8 +246,8 @@ Matches request *HTTP method*, using <code>[eq](#eq)</code> as default lookup.
 > Key: `method`  
 > Lookups: [eq](#eq), [in](#in)
 ``` python
-respx.route(method="GET")
-respx.route(method__in=["PUT", "PATCH"])
+respx2.route(method="GET")
+respx2.route(method__in=["PUT", "PATCH"])
 ```
 
 ### Scheme
@@ -255,8 +255,8 @@ Matches request *URL scheme*, using <code>[eq](#eq)</code> as default lookup.
 > Key: `scheme`  
 > Lookups: [eq](#eq), [in](#in)
 ``` python
-respx.route(scheme="https")
-respx.route(scheme__in=["http", "https"])
+respx2.route(scheme="https")
+respx2.route(scheme__in=["http", "https"])
 ```
 
 ### Host
@@ -264,9 +264,9 @@ Matches request *URL host*, using <code>[eq](#eq)</code> as default lookup.
 > Key: `host`  
 > Lookups: [eq](#eq), [regex](#regex), [in](#in)
 ``` python
-respx.route(host="example.org")
-respx.route(host__regex=r"example\.(org|com)")
-respx.route(host__in=["example.org", "example.com"])
+respx2.route(host="example.org")
+respx2.route(host__regex=r"example\.(org|com)")
+respx2.route(host__in=["example.org", "example.com"])
 ```
 
 ### Port
@@ -275,8 +275,8 @@ Matches request *URL port*, using <code>[eq](#eq)</code> as default lookup.
 > Lookups: [eq](#eq), [in](#in)
 
 ``` python
-respx.route(port=8000)
-respx.route(port__in=[2375, 2376])
+respx2.route(port=8000)
+respx2.route(port__in=[2375, 2376])
 ```
 
 ### Path
@@ -284,10 +284,10 @@ Matches request *URL path*, using <code>[eq](#eq)</code> as default lookup.
 > Key: `path`  
 > Lookups: [eq](#eq), [regex](#regex), [startswith](#startswith), [in](#in)
 ``` python
-respx.route(path="/api/foobar/")
-respx.route(path__regex=r"^/api/(?P<slug>\w+)/")
-respx.route(path__startswith="/api/")
-respx.route(path__in=["/api/v1/foo/", "/api/v2/foo/"])
+respx2.route(path="/api/foobar/")
+respx2.route(path__regex=r"^/api/(?P<slug>\w+)/")
+respx2.route(path__startswith="/api/")
+respx2.route(path__in=["/api/v1/foo/", "/api/v2/foo/"])
 ```
 
 ### Params
@@ -295,16 +295,16 @@ Matches request *URL query params*, using <code>[contains](#contains)</code> as 
 > Key: `params`  
 > Lookups: [contains](#contains), [eq](#eq)
 ``` python
-respx.route(params={"foo": "bar", "ham": "spam"})
-respx.route(params=[("foo", "bar"), ("ham", "spam")])
-respx.route(params=(("foo", "bar"), ("ham", "spam")))
-respx.route(params="foo=bar&ham=spam")
+respx2.route(params={"foo": "bar", "ham": "spam"})
+respx2.route(params=[("foo", "bar"), ("ham", "spam")])
+respx2.route(params=(("foo", "bar"), ("ham", "spam")))
+respx2.route(params="foo=bar&ham=spam")
 ```
 
 !!! note "NOTE"
     A request querystring with multiple parameters of the same name is treated as an ordered list when matching.
 !!! tip "ANY value"
-    Use `mock.ANY` as value to only match on parameter presence, e.g. `respx.route(params={"foo": ANY})`.
+    Use `mock.ANY` as value to only match on parameter presence, e.g. `respx2.route(params={"foo": ANY})`.
 
 ### URL
 Matches request *URL*.
@@ -313,11 +313,11 @@ When no *lookup* is given, `url` works as a *shorthand* pattern, combining indiv
 > Key: `url`  
 > Lookups: [eq](#eq), [regex](#regex), [startswith](#startswith)
 ``` python
-respx.get("//example.org/foo/")  # == M(host="example.org", path="/foo/")
-respx.get(url__eq="https://example.org:8080/foobar/?ham=spam")
-respx.get(url__regex=r"https://example.org/(?P<slug>\w+)/")
-respx.get(url__startswith="https://example.org/api/")
-respx.get("all://*.example.org/foo/")
+respx2.get("//example.org/foo/")  # == M(host="example.org", path="/foo/")
+respx2.get(url__eq="https://example.org:8080/foobar/?ham=spam")
+respx2.get(url__regex=r"https://example.org/(?P<slug>\w+)/")
+respx2.get(url__startswith="https://example.org/api/")
+respx2.get("all://*.example.org/foo/")
 ```
 
 ### Content
@@ -325,9 +325,9 @@ Matches request raw *content*, using [eq](#eq) as default lookup.
 > Key: `content`  
 > Lookups: [eq](#eq), [contains](#contains)
 ``` python
-respx.post("https://example.org/", content="foobar")
-respx.post("https://example.org/", content=b"foobar")
-respx.post("https://example.org/", content__contains="bar")
+respx2.post("https://example.org/", content="foobar")
+respx2.post("https://example.org/", content=b"foobar")
+respx2.post("https://example.org/", content__contains="bar")
 ```
 
 ### Data
@@ -335,7 +335,7 @@ Matches request *form data*, excluding files, using [eq](#eq) as default lookup.
 > Key: `data`  
 > Lookups: [eq](#eq), [contains](#contains)
 ``` python
-respx.post("https://example.org/", data={"foo": "bar"})
+respx2.post("https://example.org/", data={"foo": "bar"})
 ```
 
 ### Files
@@ -343,10 +343,10 @@ Matches files within request *form data*, using [contains](#contains) as default
 > Key: `files`  
 > Lookups: [contains](#contains), [eq](#eq)
 ``` python
-respx.post("https://example.org/", files={"some_file": b"..."})
-respx.post("https://example.org/", files={"some_file": ANY})
-respx.post("https://example.org/", files={"some_file": ("filename.txt", b"...")})
-respx.post("https://example.org/", files={"some_file": ("filename.txt", ANY)})
+respx2.post("https://example.org/", files={"some_file": b"..."})
+respx2.post("https://example.org/", files={"some_file": ANY})
+respx2.post("https://example.org/", files={"some_file": ("filename.txt", b"...")})
+respx2.post("https://example.org/", files={"some_file": ("filename.txt", ANY)})
 ```
 
 ### JSON
@@ -354,12 +354,12 @@ Matches request *json* content, using [eq](#eq) as default lookup.
 > Key: `json`  
 > Lookups: [eq](#eq)
 ``` python
-respx.post("https://example.org/", json={"foo": "bar"})
+respx2.post("https://example.org/", json={"foo": "bar"})
 ```
 The `json` pattern also supports path traversing, *i.e.* `json__<path>=<value>`.
 ``` python
-respx.post("https://example.org/", json__foobar__0__ham="spam")
-httpx.post("https://example.org/", json={"foobar": [{"ham": "spam"}]})
+respx2.post("https://example.org/", json__foobar__0__ham="spam")
+httpx2.post("https://example.org/", json={"foobar": [{"ham": "spam"}]})
 ```
 
 ### Headers
@@ -367,8 +367,8 @@ Matches request *headers*, using [contains](#contains) as default lookup.
 > Key: `headers`  
 > Lookups: [contains](#contains), [eq](#eq)
 ``` python
-respx.route(headers={"foo": "bar", "ham": "spam"})
-respx.route(headers=[("foo", "bar"), ("ham", "spam")])
+respx2.route(headers={"foo": "bar", "ham": "spam"})
+respx2.route(headers=[("foo", "bar"), ("ham", "spam")])
 ```
 
 ### Cookies
@@ -376,8 +376,8 @@ Matches request *cookie header*, using [contains](#contains) as default lookup.
 > Key: `cookies`  
 > Lookups: [contains](#contains), [eq](#eq)
 ``` python
-respx.route(cookies={"foo": "bar", "ham": "spam"})
-respx.route(cookies=[("foo", "bar"), ("ham", "spam")])
+respx2.route(cookies={"foo": "bar", "ham": "spam"})
+respx2.route(cookies=[("foo", "bar"), ("ham", "spam")])
 ```
 
 ## Lookups

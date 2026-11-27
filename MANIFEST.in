@@ -9,4 +9,4 @@ exclude CONTRIBUTING.md
 include README.md
 include CHANGELOG.md
 include LICENSE.md
-include respx/py.typed
+include respx2/py.typed

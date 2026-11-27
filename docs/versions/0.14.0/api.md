@@ -10,33 +10,33 @@
 For regular and simple use, use the HTTP method shorthands.
 See [Request API](#request-api) for parameters.
 
-> ::: respx.get
+> ::: respx2.get
 
-> <code>respx.<strong>options</strong>(...)</strong></code>
+> <code>respx2.<strong>options</strong>(...)</strong></code>
 
-> <code>respx.<strong>head</strong>(...)</strong></code>
+> <code>respx2.<strong>head</strong>(...)</strong></code>
 
-> <code>respx.<strong>post</strong>(...)</strong></code>
+> <code>respx2.<strong>post</strong>(...)</strong></code>
 
-> <code>respx.<strong>put</strong>(...)</strong></code>
+> <code>respx2.<strong>put</strong>(...)</strong></code>
 
-> <code>respx.<strong>patch</strong>(...)</strong></code>
+> <code>respx2.<strong>patch</strong>(...)</strong></code>
 
-> <code>respx.<strong>delete</strong>(...)</strong></code>
+> <code>respx2.<strong>delete</strong>(...)</strong></code>
 
 
 ### Request API
 
 For full control, use the core `add` method.
 
-> ::: respx.add
+> ::: respx2.add
 >     :docstring:
 >
 > **Parameters:**
 >
 > * **method** - *str | callable | RequestPattern*  
 >   Request HTTP method, or [Request callback](#request-callback), to match.
-> * **url** - *(optional) str | pattern | tuple (httpcore) | httpx.URL*  
+> * **url** - *(optional) str | pattern | tuple (httpcore) | httpx2.URL*  
 >   Request exact URL, or [URL pattern](#url-pattern), to match.
 > * **params** - *(optional) str | list | dict*  
 >   Request URL params to merge with url.
@@ -68,7 +68,7 @@ For full control, use the core `add` method.
 To match and mock a request by an exact URL, pass the `url` parameter as a *string*.
 
 ``` python
-respx.get("https://foo.bar/", status_code=204)
+respx2.get("https://foo.bar/", status_code=204)
 ```
 
 
@@ -77,16 +77,16 @@ respx.get("https://foo.bar/", status_code=204)
 Instead of matching an [exact URL](#exact-url), you can pass a *compiled regex* to match the request URL.
 
 ``` python
-import httpx
+import httpx2
 import re
-import respx
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
     url_pattern = re.compile(r"^https://foo.bar/\w+/$")
-    respx.get(url_pattern, content="Baz")
-    response = httpx.get("https://foo.bar/baz/")
+    respx2.get(url_pattern, content="Baz")
+    response = httpx2.get("https://foo.bar/baz/")
     assert response.text == "Baz"
 ```
 !!! tip
@@ -95,19 +95,19 @@ def test_something():
 
 ### Base URL
 
-When adding a lot of request patterns sharing the same domain/prefix, you can configure RESPX with a `base_url` to use as the base when matching URLs.
+When adding a lot of request patterns sharing the same domain/prefix, you can configure RESPX2 with a `base_url` to use as the base when matching URLs.
 
 Like `url`, the `base_url` can also be passed as a *compiled regex*, with optional named groups.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock(base_url="https://foo.bar")
-async def test_something(respx_mock):
-    async with httpx.AsyncClient(base_url="https://foo.bar") as client:
-        request = respx_mock.get("/baz/", content="Baz")
+@respx2.mock(base_url="https://foo.bar")
+async def test_something(respx2_mock):
+    async with httpx2.AsyncClient(base_url="https://foo.bar") as client:
+        request = respx2_mock.get("/baz/", content="Baz")
         response = await client.get("/baz/")
         assert response.text == "Baz"
 ```
@@ -120,8 +120,8 @@ pass a *callback* function as the `add(method, ...)` parameter.
 The callback's response argument will be pre-populated with any additional response parameters.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
 def match_and_mock(request, response):
@@ -141,20 +141,20 @@ def match_and_mock(request, response):
     return response
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    custom_request = respx.add(match_and_mock, status_code=201)
-    respx.get("https://foo.bar/baz/")
+    custom_request = respx2.add(match_and_mock, status_code=201)
+    respx2.get("https://foo.bar/baz/")
 
-    response = httpx.get("https://foo.bar/baz/")
+    response = httpx2.get("https://foo.bar/baz/")
     assert response.status_code == 200
     assert not custom_request.called
 
-    response = httpx.post("https://foo.bar/baz/")
+    response = httpx2.post("https://foo.bar/baz/")
     assert response.status_code == 401
     assert custom_request.called
 
-    response = httpx.post("https://foo.bar/baz/", headers={"X-Auth-Token": "x"})
+    response = httpx2.post("https://foo.bar/baz/", headers={"X-Auth-Token": "x"})
     assert response.status_code == 201
     assert custom_request.call_count == 2
 ```
@@ -165,23 +165,23 @@ def test_something():
 If you mock several responses with the same *request pattern*, they will be matched in order, and popped til the last one.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.get("https://foo.bar/baz/123/", status_code=404)
-    respx.get("https://foo.bar/baz/123/", content={"id": 123})
-    respx.post("https://foo.bar/baz/", status_code=201)
+    respx2.get("https://foo.bar/baz/123/", status_code=404)
+    respx2.get("https://foo.bar/baz/123/", content={"id": 123})
+    respx2.post("https://foo.bar/baz/", status_code=201)
 
-    response = httpx.get("https://foo.bar/baz/123/")
+    response = httpx2.get("https://foo.bar/baz/123/")
     assert response.status_code == 404  # First match
 
-    response = httpx.post("https://foo.bar/baz/")
+    response = httpx2.post("https://foo.bar/baz/")
     assert response.status_code == 201
 
-    response = httpx.get("https://foo.bar/baz/123/")
+    response = httpx2.get("https://foo.bar/baz/123/")
     assert response.status_code == 200  # Second match
     assert response.json() == {"id": 123}
 ```
@@ -191,26 +191,26 @@ def test_something():
 Clearing all existing patterns:
 
 ``` python
-import respx
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.get("https://foo.bar/baz", status_code=404)
-    respx.clear()  # no patterns will be matched after this call
+    respx2.get("https://foo.bar/baz", status_code=404)
+    respx2.clear()  # no patterns will be matched after this call
 ```
 
 Removing and optionally re-using an existing pattern by alias:
 
 ``` python
-import respx
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.get("https://foo.bar/", status_code=404, alias="index")
-    request_pattern = respx.pop("index")
-    respx.get(request_pattern.url, status_code=200)
+    respx2.get("https://foo.bar/", status_code=404, alias="index")
+    request_pattern = respx2.pop("index")
+    respx2.get(request_pattern.url, status_code=200)
 ```
 
 ---
@@ -223,14 +223,14 @@ To mock a response with json content, pass a `list` or a `dict`.
 The `Content-Type` header will automatically be set to `application/json`.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.get("https://foo.bar/baz/123/", content={"id": 123})
-    response = httpx.get("https://foo.bar/baz/123/")
+    respx2.get("https://foo.bar/baz/123/", content={"id": 123})
+    response = httpx2.get("https://foo.bar/baz/123/")
     assert response.json() == {"id": 123}
 ```
 
@@ -241,9 +241,9 @@ When used together with a [URL pattern](#url-pattern), named groups will be pass
 as `kwargs`.
 
 ``` python
-import httpx
+import httpx2
 import re
-import respx
+import respx2
 
 
 def some_content(request, slug=None):
@@ -251,12 +251,12 @@ def some_content(request, slug=None):
     return {"slug": slug}
 
 
-@respx.mock
+@respx2.mock
 def test_something():
     url_pattern = r"^https://foo.bar/(?P<slug>\w+)/$")
-    respx.get(url_pattern, content=some_content)
+    respx2.get(url_pattern, content=some_content)
 
-    response = httpx.get("https://foo.bar/apa/")
+    response = httpx2.get("https://foo.bar/apa/")
     assert response.json() == {"slug": "apa"}
 ```
 
@@ -264,93 +264,93 @@ def test_something():
 ### Request Error
 
 To simulate a failing request, *like a connection error*, pass an `Exception` instance.
-This is useful when you need to test proper `HTTPX` error handling in your app.
+This is useful when you need to test proper `HTTPX2` error handling in your app.
 
 ``` python
-import httpx
+import httpx2
 import httpcore
-import respx
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.get("https://foo.bar/", content=httpcore.ConnectTimeout())
-    response = httpx.get("https://foo.bar/")  # Will raise
+    respx2.get("https://foo.bar/", content=httpcore.ConnectTimeout())
+    response = httpx2.get("https://foo.bar/")  # Will raise
 ```
 
 ---
 
 ## Built-in Assertions
 
-RESPX has the following built-in assertion checks:
+RESPX2 has the following built-in assertion checks:
 
 > * **assert_all_mocked**  
->   Asserts that all captured `HTTPX` requests are mocked. Defaults to `True`.
+>   Asserts that all captured `HTTPX2` requests are mocked. Defaults to `True`.
 > * **assert_all_called**  
 >   Asserts that all mocked request patterns were called. Defaults to `True`.
 
-Configure checks by using the `respx.mock` decorator / context manager *with* parentheses.
+Configure checks by using the `respx2.mock` decorator / context manager *with* parentheses.
 
 ``` python
-@respx.mock(assert_all_called=False)
-def test_something(respx_mock):
-    respx_mock.get("https://some.url/")  # OK
-    respx_mock.get("https://foo.bar/")
+@respx2.mock(assert_all_called=False)
+def test_something(respx2_mock):
+    respx2_mock.get("https://some.url/")  # OK
+    respx2_mock.get("https://foo.bar/")
 
-    response = httpx.get("https://foo.bar/")
+    response = httpx2.get("https://foo.bar/")
     assert response.status_code == 200
-    assert respx_mock.calls.call_count == 1
+    assert respx2_mock.calls.call_count == 1
 ```
 ``` python
-with respx.mock(assert_all_mocked=False) as respx_mock:
-    response = httpx.get("https://foo.bar/")  # OK
+with respx2.mock(assert_all_mocked=False) as respx2_mock:
+    response = httpx2.get("https://foo.bar/")  # OK
     assert response.status_code == 200
-    assert respx_mock.calls.call_count == 1
+    assert respx2_mock.calls.call_count == 1
 ```
 
 !!! attention "Without Parentheses"
-    When using the *global* scope `@respx.mock` decorator / context manager, `assert_all_called` is **disabled**.
+    When using the *global* scope `@respx2.mock` decorator / context manager, `assert_all_called` is **disabled**.
 
 ---
 
 ## Call History
 
-The `respx` API includes a `.calls` object, containing captured (`request`, `response`) named tuples and MagicMock's *bells and whistles*, i.e. `call_count`, `assert_called` etc.
+The `respx2` API includes a `.calls` object, containing captured (`request`, `response`) named tuples and MagicMock's *bells and whistles*, i.e. `call_count`, `assert_called` etc.
 
 
 ### Retrieving mocked calls
 A matched and mocked `Call` can be retrieved from call history, by either unpacking...
 
 ``` python
-request, response = respx.calls.last
-request, response = respx.calls[-2]  # by call order
+request, response = respx2.calls.last
+request, response = respx2.calls[-2]  # by call order
 ```
 
 ...or by accessing `request` or `response` directly...
 
 ``` python
-last_response = respx.calls.last.response
+last_response = respx2.calls.last.response
 
-assert respx.calls.last.request.call_count == 1
-assert respx.calls.last.response.status_code == 200
+assert respx2.calls.last.request.call_count == 1
+assert respx2.calls.last.response.status_code == 200
 ```
 
 !!! attention "Deprecation Warning"
-    As of version `0.14.0`, statistics via `respx.stats` is deprecated, in favour of `respx.calls`.
+    As of version `0.14.0`, statistics via `respx2.stats` is deprecated, in favour of `respx2.calls`.
 
 ### Request Pattern calls
 Each mocked response *request pattern* has its own `.calls`, along with `.called` and `.call_count ` stats shortcuts.
 
 Example using locally added request pattern:
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    request = respx.post("https://foo.bar/baz/", status_code=201)
-    httpx.post("https://foo.bar/baz/")
+    request = respx2.post("https://foo.bar/baz/", status_code=201)
+    httpx2.post("https://foo.bar/baz/")
     assert request.called
     assert request.call_count == 1
     assert request.calls.last.response.status_code == 201
@@ -359,78 +359,78 @@ def test_something():
 
 Example using globally aliased request pattern:
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 # Added somewhere outside the test
-respx.get("https://foo.bar/", alias="index")
+respx2.get("https://foo.bar/", alias="index")
 
-@respx.mock
+@respx2.mock
 def test_something():
-    httpx.get("https://foo.bar/")
-    assert respx.aliases["index"].called
-    assert respx.aliases["index"].call_count == 1
-    last_index_response = respx.aliases["index"].calls.last.response
+    httpx2.get("https://foo.bar/")
+    assert respx2.aliases["index"].called
+    assert respx2.aliases["index"].call_count == 1
+    last_index_response = respx2.aliases["index"].calls.last.response
 ```
 
 ### Reset stats
-To reset stats during a test case, *without stop mocking*, use `respx.reset()`.
+To reset stats during a test case, *without stop mocking*, use `respx2.reset()`.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
-    respx.post("https://foo.bar/baz/")
-    httpx.post("https://foo.bar/baz/")
-    assert respx.calls.call_count == 1
+    respx2.post("https://foo.bar/baz/")
+    httpx2.post("https://foo.bar/baz/")
+    assert respx2.calls.call_count == 1
     request.calls.assert_called_once()
 
-    respx.reset()
-    assert len(respx.calls) == 0
-    assert respx.calls.call_count == 0
-    respx.calls.assert_not_called()
+    respx2.reset()
+    assert len(respx2.calls) == 0
+    assert respx2.calls.call_count == 0
+    respx2.calls.assert_not_called()
 ```
 
 ### Examples
 Here's a handful example usages of the call stats API.
 
 ``` python
-import httpx
-import respx
+import httpx2
+import respx2
 
 
-@respx.mock
+@respx2.mock
 def test_something():
     # Mock some calls
-    respx.get("https://foo.bar/", alias="index")
-    baz_request = respx.post("https://foo.bar/baz/", status_code=201)
+    respx2.get("https://foo.bar/", alias="index")
+    baz_request = respx2.post("https://foo.bar/baz/", status_code=201)
 
     # Make some calls
-    httpx.get("https://foo.bar/")
-    httpx.post("https://foo.bar/baz/")
+    httpx2.get("https://foo.bar/")
+    httpx2.post("https://foo.bar/baz/")
 
     # Assert mocked
-    assert respx.aliases["index"].called
-    assert respx.aliases["index"].call_count == 1
+    assert respx2.aliases["index"].called
+    assert respx2.aliases["index"].call_count == 1
 
     assert baz_request.called
     assert baz_request.call_count == 1
     baz_request.calls.assert_called_once()
 
     # Global stats increased
-    assert respx.calls.call_count == 2
+    assert respx2.calls.call_count == 2
 
     # Assert responses
-    assert respx.aliases["index"].calls.last.response.status_code == 200
-    assert respx.calls.last.response is baz_request.calls.last.response
-    assert respx.calls.last.response.status_code == 201
+    assert respx2.aliases["index"].calls.last.response.status_code == 200
+    assert respx2.calls.last.response is baz_request.calls.last.response
+    assert respx2.calls.last.response.status_code == 201
 
     # Reset
-    respx.reset()
-    assert len(respx.calls) == 0
-    assert respx.calls.call_count == 0
-    respx.calls.assert_not_called()
+    respx2.reset()
+    assert len(respx2.calls) == 0
+    assert respx2.calls.call_count == 0
+    respx2.calls.assert_not_called()
 ```
