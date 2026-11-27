@@ -1,5 +1,7 @@
 ## [2.0.0a1] - 2026-11-27
 
+- Forked from [RESPX](https://lundberg.github.io/respx/)
+  ([original repository](https://github.com/lundberg/respx)).
 - Switched the HTTP client dependency from `httpx` to `httpx2`.
 - Switched the HTTP Core dependency from `httpcore` to `httpcore2`.
 - Dropped support for Python versions earlier than 3.11.

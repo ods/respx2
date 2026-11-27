@@ -1,6 +1,6 @@
 site_name: RESPX2
 site_description: A utility for mocking out the Python HTTPX2 library.
-site_url: https://lundberg.github.io/respx/
+# Public documentation site: TBD.
 
 theme:
   name: "material"
@@ -25,8 +25,8 @@ theme:
 extra_css:
   - stylesheets/slate.css
 
-repo_name: lundberg/respx
-repo_url: https://github.com/lundberg/respx
+repo_name: ods/respx2
+repo_url: https://github.com/ods/respx2
 edit_uri: ""
 
 nav:

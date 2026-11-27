@@ -4,10 +4,13 @@
 
 ---
 
+RESPX2 is a fork of [RESPX](https://lundberg.github.io/respx/), originally published at
+the [RESPX repository](https://github.com/lundberg/respx).
+
 ## Documentation
 
-Full documentation is available at
-[lundberg.github.io/respx](https://lundberg.github.io/respx/)
+Public documentation site: TBD. For now, see the [User Guide](docs/guide.md) and
+[API Reference](docs/api.md).
 
 ## QuickStart
 
@@ -15,10 +18,9 @@ RESPX2 is a simple, _yet powerful_, utility for mocking out the
 [HTTPX2](https://pydantic.dev/docs/httpx2/), _and
 [HTTPCore2](https://pydantic.dev/docs/httpx2/httpcore2/)_, libraries.
 
-Start by [patching](https://lundberg.github.io/respx/guide/#mock-httpx2) `HTTPX2`, using
-`respx2.mock`, then add request
-[routes](https://lundberg.github.io/respx/guide/#routing-requests) to mock
-[responses](https://lundberg.github.io/respx/guide/#mocking-responses).
+Start by [patching](docs/guide.md#mock-httpx2) `HTTPX2`, using `respx2.mock`, then add
+request [routes](docs/guide.md#routing-requests) to mock
+[responses](docs/guide.md#mocking-responses).
 
 ```python
 import httpx2
@@ -35,14 +37,13 @@ def test_example():
     assert response.status_code == 204
 ```
 
-> Read the [User Guide](https://lundberg.github.io/respx/guide/) for a complete
-> walk-through.
+> Read the [User Guide](docs/guide.md) for a complete walk-through.
 
 ### pytest + httpx2
 
 For a neater `pytest` experience, RESPX2 includes a `respx2_mock` _fixture_ for easy
 `HTTPX2` mocking, along with an optional `respx2` _marker_ to fine-tune the mock
-[settings](https://lundberg.github.io/respx/api/#configuration).
+[settings](docs/api.md#configuration).
 
 ```python
 import httpx2

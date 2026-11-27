@@ -12,7 +12,7 @@ def pytest_configure(config):
         "markers",
         "respx2(assert_all_called=False, assert_all_mocked=False, base_url=...): "
         "configure the respx2_mock fixture. "
-        "See https://lundberg.github.io/respx/api.html#configuration",
+        "See https://github.com/ods/respx2 for configuration documentation",
     )
 
 

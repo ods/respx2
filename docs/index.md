@@ -8,9 +8,12 @@ RESPX2
 
 ---
 
+RESPX2 is a fork of [RESPX](https://lundberg.github.io/respx/), originally
+published at the [RESPX repository](https://github.com/lundberg/respx).
+
 Mock [HTTPX2](https://pydantic.dev/docs/httpx2/) with awesome request patterns and response side effects.
 
-[![tests](https://img.shields.io/github/actions/workflow/status/lundberg/respx/test.yml?branch=master&label=tests&logo=github&logoColor=white&style=flat-square)](https://github.com/lundberg/respx/actions/workflows/test.yml) [![codecov](https://img.shields.io/codecov/c/github/lundberg/respx?logo=codecov&logoColor=white&style=flat-square)](https://codecov.io/gh/lundberg/respx) [![PyPi Version](https://img.shields.io/pypi/v/respx2?logo=pypi&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/) [![PyPI Downloads](https://img.shields.io/pypi/dm/respx2?style=flat-square&logo=pypi&logoColor=white&color=mediumpurple)](https://pypi.org/project/respx2/) [![Python Versions](https://img.shields.io/pypi/pyversions/respx2?logo=python&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/)
+[![tests](https://img.shields.io/github/actions/workflow/status/ods/respx2/test.yml?label=tests&logo=github&logoColor=white&style=flat-square)](https://github.com/ods/respx2/actions/workflows/test.yml) [![codecov](https://img.shields.io/codecov/c/github/ods/respx2?logo=codecov&logoColor=white&style=flat-square)](https://codecov.io/gh/ods/respx2) [![PyPi Version](https://img.shields.io/pypi/v/respx2?logo=pypi&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/) [![PyPI Downloads](https://img.shields.io/pypi/dm/respx2?style=flat-square&logo=pypi&logoColor=white&color=mediumpurple)](https://pypi.org/project/respx2/) [![Python Versions](https://img.shields.io/pypi/pyversions/respx2?logo=python&logoColor=white&style=flat-square)](https://pypi.org/project/respx2/)
 
 
 ## QuickStart
@@ -69,4 +72,4 @@ $ pip install respx2
 ```
 
 Requires Python 3.11+ and HTTPX2.
-See [Changelog](https://github.com/lundberg/respx/blob/master/CHANGELOG.md) for older HTTPX2 compatibility.
+See the [project repository](https://github.com/ods/respx2) for the changelog and older HTTPX2 compatibility notes.
