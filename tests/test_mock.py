@@ -2,7 +2,7 @@ import socket
 from contextlib import ExitStack as does_not_raise
 from unittest import mock
 
-import httpcore
+import httpcore2
 import httpx2
 import pytest
 
@@ -96,7 +96,7 @@ async def test_global_async_decorator(client):
     assert respx2.calls.call_count == 0
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 def test_local_sync_decorator(using):
     @respx2.mock(using=using)
     def test(respx2_mock):
@@ -116,7 +116,7 @@ def test_local_sync_decorator(using):
     assert respx2.calls.call_count == 0
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 async def test_local_async_decorator(client, using):
     @respx2.mock(using=using)
     async def test(respx2_mock):
@@ -372,7 +372,7 @@ def test_leakage(mocked_foo, mocked_ham):
     # NOTE: Including session fixtures, since they are pre-registered routers
     assert len(respx2.routes) == 0
     assert len(respx2.calls) == 0
-    assert len(Mocker.registry["httpcore"].routers) == 2
+    assert len(Mocker.registry["httpcore2"].routers) == 2
 
 
 async def test_start_stop(client):
@@ -452,7 +452,7 @@ async def test_assert_all_mocked(client, assert_all_mocked, raises):
 def test_add_remove_targets():
     from respx2.mocks import HTTPCoreMocker
 
-    target = "httpcore._sync.connection.HTTPConnection"
+    target = "httpcore2._sync.connection.HTTPConnection"
     assert HTTPCoreMocker.targets.count(target) == 1
     HTTPCoreMocker.add_targets(target)
     assert HTTPCoreMocker.targets.count(target) == 1
@@ -611,7 +611,7 @@ def test_mocker_subclass():
     with pytest.raises(TypeError, match="unique name"):
 
         class Foobar(Mocker):
-            name = "httpcore"
+            name = "httpcore2"
 
     class Hamspam(Mocker):
         pass
@@ -687,7 +687,7 @@ async def test_async_httpx2_mocker():
         await test()
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 async def test_async_side_effect(client, using):
     async def effect(request, slug):
         assert request.extensions.get("timeout", {}).get("read") == 44.0
@@ -703,7 +703,7 @@ async def test_async_side_effect(client, using):
         assert mock_route.called
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 async def test_async_side_effect__exception(client, using):
     async def effect(request):
         raise httpx2.ConnectTimeout("X-P", request=request)
@@ -715,7 +715,7 @@ async def test_async_side_effect__exception(client, using):
         assert mock_route.called
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 async def test_async_app_route(client, using):
     from starlette.applications import Starlette
     from starlette.responses import JSONResponse
@@ -738,7 +738,7 @@ async def test_async_app_route(client, using):
         assert response.json() == {"ham": "spam"}
 
 
-@pytest.mark.parametrize("using", ["httpcore", "httpx2"])
+@pytest.mark.parametrize("using", ["httpcore2", "httpx2"])
 def test_sync_app_route(using):
     from flask import Flask
 
@@ -767,21 +767,21 @@ def test_sync_app_route(using):
         ("https://foo.bar:443/", 443),
     ],
 )
-async def test_httpcore_request(url, port):
-    async with MockRouter(using="httpcore") as router:
+async def test_httpcore2_request(url, port):
+    async with MockRouter(using="httpcore2") as router:
         router.get(url) % dict(text="foobar")
 
-        request = httpcore.Request(
+        request = httpcore2.Request(
             b"GET",
-            httpcore.URL(scheme=b"https", host=b"foo.bar", port=port, target=b"/"),
+            httpcore2.URL(scheme=b"https", host=b"foo.bar", port=port, target=b"/"),
         )
 
-        with httpcore.ConnectionPool() as http:
+        with httpcore2.ConnectionPool() as http:
             response = http.handle_request(request)
             body = response.read()
             assert body == b"foobar"
 
-        async with httpcore.AsyncConnectionPool() as http:
+        async with httpcore2.AsyncConnectionPool() as http:
             response = await http.handle_async_request(request)
             body = await response.aread()
             assert body == b"foobar"

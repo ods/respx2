@@ -1,6 +1,6 @@
 import warnings
 
-import httpcore
+import httpcore2
 import httpx2
 import pytest
 
@@ -249,7 +249,11 @@ def test_side_effect_list():
     router = Router()
     route = router.get("https://foo.bar/").mock(
         return_value=httpx2.Response(409),
-        side_effect=[httpx2.Response(404), httpcore.NetworkError, httpx2.Response(201)],
+        side_effect=[
+            httpx2.Response(404),
+            httpcore2.NetworkError,
+            httpx2.Response(201),
+        ],
     )
 
     request = httpx2.Request("GET", "https://foo.bar")
@@ -258,7 +262,7 @@ def test_side_effect_list():
     assert response.request == request
 
     request = httpx2.Request("GET", "https://foo.bar")
-    with pytest.raises(httpcore.NetworkError):
+    with pytest.raises(httpcore2.NetworkError):
         router.handler(request)
 
     request = httpx2.Request("GET", "https://foo.bar")
@@ -280,8 +284,8 @@ def test_side_effect_list():
 def test_side_effect_exception():
     router = Router()
     router.get("https://foo.bar/").mock(side_effect=httpx2.ConnectError)
-    router.get("https://ham.spam/").mock(side_effect=httpcore.NetworkError)
-    router.get("https://egg.plant/").mock(side_effect=httpcore.NetworkError())
+    router.get("https://ham.spam/").mock(side_effect=httpcore2.NetworkError)
+    router.get("https://egg.plant/").mock(side_effect=httpcore2.NetworkError())
 
     request = httpx2.Request("GET", "https://foo.bar")
     with pytest.raises(httpx2.ConnectError) as e:
@@ -289,11 +293,11 @@ def test_side_effect_exception():
     assert e.value.request == request
 
     request = httpx2.Request("GET", "https://ham.spam")
-    with pytest.raises(httpcore.NetworkError):
+    with pytest.raises(httpcore2.NetworkError):
         router.handler(request)
 
     request = httpx2.Request("GET", "https://egg.plant")
-    with pytest.raises(httpcore.NetworkError):
+    with pytest.raises(httpcore2.NetworkError):
         router.handler(request)
 
 

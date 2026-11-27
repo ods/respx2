@@ -36,7 +36,7 @@ For full control, use the core `add` method.
 >
 > * **method** - *str | callable | RequestPattern*  
 >   Request HTTP method, or [Request callback](#request-callback), to match.
-> * **url** - *(optional) str | pattern | tuple (httpcore) | httpx2.URL*  
+> * **url** - *(optional) str | pattern | tuple (httpcore2) | httpx2.URL*  
 >   Request exact URL, or [URL pattern](#url-pattern), to match.
 > * **params** - *(optional) str | list | dict*  
 >   Request URL params to merge with url.
@@ -268,13 +268,13 @@ This is useful when you need to test proper `HTTPX2` error handling in your app.
 
 ``` python
 import httpx2
-import httpcore
+import httpcore2
 import respx2
 
 
 @respx2.mock
 def test_something():
-    respx2.get("https://foo.bar/", content=httpcore.ConnectTimeout())
+    respx2.get("https://foo.bar/", content=httpcore2.ConnectTimeout())
     response = httpx2.get("https://foo.bar/")  # Will raise
 ```
 

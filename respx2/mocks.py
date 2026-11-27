@@ -4,7 +4,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, ClassVar, Dict, List, Type
 from unittest import mock
 
-import httpcore
+import httpcore2
 import httpx2
 
 from respx2.patterns import parse_url
@@ -213,7 +213,9 @@ class AbstractRequestMocker(Mocker):
         except PassThrough:
             response = target_spec(instance, **kwargs)
         else:
-            response = cls.from_sync_httpx2_response(httpx2_response, instance, **kwargs)
+            response = cls.from_sync_httpx2_response(
+                httpx2_response, instance, **kwargs
+            )
         return response
 
     @classmethod
@@ -260,14 +262,14 @@ class AbstractRequestMocker(Mocker):
 
 
 class HTTPCoreMocker(AbstractRequestMocker):
-    name = "httpcore"
+    name = "httpcore2"
     targets = [
-        "httpcore._sync.connection.HTTPConnection",
-        "httpcore._sync.connection_pool.ConnectionPool",
-        "httpcore._sync.http_proxy.HTTPProxy",
-        "httpcore._async.connection.AsyncHTTPConnection",
-        "httpcore._async.connection_pool.AsyncConnectionPool",
-        "httpcore._async.http_proxy.AsyncHTTPProxy",
+        "httpcore2._sync.connection.HTTPConnection",
+        "httpcore2._sync.connection_pool.ConnectionPool",
+        "httpcore2._sync.http_proxy.HTTPProxy",
+        "httpcore2._async.connection.AsyncHTTPConnection",
+        "httpcore2._async.connection_pool.AsyncConnectionPool",
+        "httpcore2._async.http_proxy.AsyncHTTPProxy",
     ]
     target_methods = ["handle_request", "handle_async_request"]
 
@@ -319,9 +321,9 @@ class HTTPCoreMocker(AbstractRequestMocker):
     @classmethod
     def from_sync_httpx2_response(cls, httpx2_response, target, **kwargs):
         """
-        Create a `httpcore` response from a `HTTPX2` response.
+        Create a `httpcore2` response from a `HTTPX2` response.
         """
-        return httpcore.Response(
+        return httpcore2.Response(
             status=httpx2_response.status_code,
             headers=httpx2_response.headers.raw,
             content=httpx2_response.stream,
@@ -331,7 +333,7 @@ class HTTPCoreMocker(AbstractRequestMocker):
     @classmethod
     async def from_async_httpx2_response(cls, httpx2_response, target, **kwargs):
         """
-        Create a `httpcore` response from a `HTTPX2` response.
+        Create a `httpcore2` response from a `HTTPX2` response.
         """
         return cls.from_sync_httpx2_response(httpx2_response, target, **kwargs)
 

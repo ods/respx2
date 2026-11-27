@@ -478,7 +478,7 @@ def test_user_api():
 
 #### Exceptions
 
-To simulate a request error, pass a [httpx2.HTTPError](https://www.python-httpx.org/exceptions/#the-exception-hierarchy) *subclass*, or any `Exception`  as *side effect*.
+To simulate a request error, pass a [httpx2.HTTPError](https://pydantic.dev/docs/httpx2/api/exceptions/#the-exception-hierarchy) *subclass*, or any `Exception`  as *side effect*.
 
 ``` python
 import httpx2

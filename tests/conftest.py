@@ -16,7 +16,7 @@ async def client():
 @pytest.fixture
 async def my_mock():
     async with respx2.mock(
-        base_url="https://httpx2.mock", using="httpcore"
+        base_url="https://httpx2.mock", using="httpcore2"
     ) as respx2_mock:
         respx2_mock.get("/", name="index").respond(404)
         yield respx2_mock
@@ -25,7 +25,7 @@ async def my_mock():
 @pytest.fixture(scope="session")
 async def mocked_foo(session_event_loop):
     async with respx2.mock(
-        base_url="https://foo.api/api/", using="httpcore"
+        base_url="https://foo.api/api/", using="httpcore2"
     ) as respx2_mock:
         respx2_mock.get("/", name="index").respond(202)
         respx2_mock.get("/bar/", name="bar")
@@ -34,6 +34,8 @@ async def mocked_foo(session_event_loop):
 
 @pytest.fixture(scope="session")
 async def mocked_ham(session_event_loop):
-    async with respx2.mock(base_url="https://ham.api", using="httpcore") as respx2_mock:
+    async with respx2.mock(
+        base_url="https://ham.api", using="httpcore2"
+    ) as respx2_mock:
         respx2_mock.get("/", name="index").respond(200)
         yield respx2_mock

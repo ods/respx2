@@ -46,7 +46,7 @@ Adds a new, *optionally named*, `Route` with given [patterns](#patterns) *and/or
 
 ### .get(), .post(), ...
 
-HTTP method helpers to add routes, mimicking the [HTTPX2 Helper Functions](https://www.python-httpx.org/api/#helper-functions).
+HTTP method helpers to add routes, mimicking the [HTTPX2 Helper Functions](https://pydantic.dev/docs/httpx2/api/api/#helper-functions).
 
 > <code>respx2.<strong>get</strong>(*url, name=None, \*\*lookups*)</strong></code>
 
@@ -64,7 +64,7 @@ HTTP method helpers to add routes, mimicking the [HTTPX2 Helper Functions](https
 >
 > **Parameters:**
 >
-> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx2.URL*  
+> * **url** - *(optional) str | compiled regex | tuple (httpcore2) | httpx2.URL*  
 >   Request URL to match, *full or partial*, turned into a [URL](#url) pattern.
 > * **name** - *(optional) str*  
 >   Name this route.
@@ -84,7 +84,7 @@ respx2.get("https://example.org/", params={"foo": "bar"}, ...)
 >
 > * **method** - *str*  
 >   Request HTTP method to match.
-> * **url** - *(optional) str | compiled regex | tuple (httpcore) | httpx2.URL*  
+> * **url** - *(optional) str | compiled regex | tuple (httpcore2) | httpx2.URL*  
 >   Request URL to match, *full or partial*, turned into a [URL](#url) pattern.
 > * **name** - *(optional) str*  
 >   Name this route.

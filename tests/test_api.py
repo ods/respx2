@@ -4,7 +4,7 @@ import re
 import socket
 from unittest import mock
 
-import httpcore
+import httpcore2
 import httpx2
 import pytest
 
@@ -370,7 +370,7 @@ async def test_request_callback(client):
         )
 
         def _callback(request):
-            raise httpcore.NetworkError()
+            raise httpcore2.NetworkError()
 
         respx2_mock.get("https://egg.plant").mock(side_effect=_callback)
 
@@ -384,10 +384,10 @@ async def test_request_callback(client):
 @pytest.mark.parametrize(
     ("using", "route", "expected"),
     [
-        ("httpcore", Route(url="https://example.org/").pass_through(), True),
+        ("httpcore2", Route(url="https://example.org/").pass_through(), True),
         ("httpx2", Route(url="https://example.org/").pass_through(), True),
-        ("httpcore", Route().mock(side_effect=lambda request: request), False),
-        ("httpcore", Route().pass_through(), True),
+        ("httpcore2", Route().mock(side_effect=lambda request: request), False),
+        ("httpcore2", Route().pass_through(), True),
     ],
 )
 async def test_pass_through(client, using, route, expected):

@@ -694,7 +694,7 @@ def parse_url(value: Union[httpx2.URL, str, RawURL]) -> httpx2.URL:
     url: Union[httpx2.URL, str]
 
     if isinstance(value, tuple):
-        # Handle "raw" httpcore urls. Borrowed from HTTPX2 prior to #2241
+        # Handle "raw" httpcore2 urls. Borrowed from HTTPX2 prior to #2241
         raw_scheme, raw_host, port, raw_path = value
         scheme = raw_scheme.decode("ascii")
         host = raw_host.decode("ascii")

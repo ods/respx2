@@ -1,17 +1,8 @@
 <p align="center">
-  <a href="https://lundberg.github.io/respx/"><img width="350" height="208" src="https://raw.githubusercontent.com/lundberg/respx/master/docs/img/respx.png" alt='RESPX2'></a>
-</p>
-<p align="center">
   <strong>RESPX2</strong> <em>- Mock HTTPX2 with awesome request patterns and response side effects.</em>
 </p>
 
 ---
-
-[![tests](https://img.shields.io/github/actions/workflow/status/lundberg/respx/test.yml?branch=master&label=tests&logo=github&logoColor=white&style=for-the-badge)](https://github.com/lundberg/respx/actions/workflows/test.yml)
-[![codecov](https://img.shields.io/codecov/c/github/lundberg/respx?logo=codecov&logoColor=white&style=for-the-badge)](https://codecov.io/gh/lundberg/respx)
-[![PyPi Version](https://img.shields.io/pypi/v/respx2?logo=pypi&logoColor=white&style=for-the-badge)](https://pypi.org/project/respx2/)
-[![PyPI Downloads](https://img.shields.io/pypi/dm/respx2?style=for-the-badge&logo=pypi&logoColor=white&color=mediumpurple)](https://pypi.org/project/respx2/)
-[![Python Versions](https://img.shields.io/pypi/pyversions/respx2?logo=python&logoColor=white&style=for-the-badge)](https://pypi.org/project/respx2/)
 
 ## Documentation
 
@@ -21,8 +12,8 @@ Full documentation is available at
 ## QuickStart
 
 RESPX2 is a simple, _yet powerful_, utility for mocking out the
-[HTTPX2](https://www.python-httpx.org/), _and
-[HTTP Core](https://www.encode.io/httpcore/)_, libraries.
+[HTTPX2](https://pydantic.dev/docs/httpx2/), _and
+[HTTPCore2](https://pydantic.dev/docs/httpx2/httpcore2/)_, libraries.
 
 Start by [patching](https://lundberg.github.io/respx/guide/#mock-httpx2) `HTTPX2`, using
 `respx2.mock`, then add request
@@ -79,6 +70,4 @@ Install with pip:
 $ pip install respx2
 ```
 
-Requires Python 3.8+ and HTTPX2 0.25+. See
-[Changelog](https://github.com/lundberg/respx/blob/master/CHANGELOG.md) for older HTTPX2
-compatibility.
+Requires Python 3.11+ and HTTPX2.

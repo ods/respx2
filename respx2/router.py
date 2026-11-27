@@ -282,7 +282,9 @@ class Router:
                     resolved.response = cast(ResolvedResponseTypes, prospect)
                     break
 
-        if resolved.response and isinstance(resolved.response.stream, httpx2.ByteStream):
+        if resolved.response and isinstance(
+            resolved.response.stream, httpx2.ByteStream
+        ):
             resolved.response.read()  # Pre-read stream
 
         return resolved
@@ -304,7 +306,9 @@ class Router:
                     resolved.response = cast(ResolvedResponseTypes, prospect)
                     break
 
-        if resolved.response and isinstance(resolved.response.stream, httpx2.ByteStream):
+        if resolved.response and isinstance(
+            resolved.response.stream, httpx2.ByteStream
+        ):
             await resolved.response.aread()  # Pre-read stream
 
         return resolved

@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(
 @pytest.mark.parametrize(
     ("using", "client_lib", "call_count"),
     [
-        ("httpcore", "httpx2", 2),  # TODO: AsyncConnectionPool + AsyncHTTPConnection
+        ("httpcore2", "httpx2", 2),  # TODO: AsyncConnectionPool + AsyncHTTPConnection
         ("httpx2", "httpx2", 1),
     ],
 )

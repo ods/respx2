@@ -31,7 +31,9 @@ from .types import (
 )
 
 
-def clone_response(response: httpx2.Response, request: httpx2.Request) -> httpx2.Response:
+def clone_response(
+    response: httpx2.Response, request: httpx2.Request
+) -> httpx2.Response:
     """
     Clones a httpx2 Response for given request.
     """
