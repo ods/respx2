@@ -1,16 +1,6 @@
 import inspect
-from typing import (
-    Any,
-    Dict,
-    Iterator,
-    List,
-    NamedTuple,
-    Optional,
-    Sequence,
-    Tuple,
-    Type,
-    Union,
-)
+from collections.abc import Iterator, Sequence
+from typing import Any, NamedTuple, Optional
 from unittest import mock
 from warnings import warn
 
@@ -49,7 +39,7 @@ def clone_response(
 
 class Call(NamedTuple):
     request: httpx2.Request
-    optional_response: Optional[httpx2.Response]
+    optional_response: httpx2.Response | None
 
     @property
     def response(self) -> httpx2.Response:
@@ -79,9 +69,7 @@ class CallList(list, mock.NonCallableMock):
     def last(self) -> Call:
         return self[-1]
 
-    def record(
-        self, request: httpx2.Request, response: Optional[httpx2.Response]
-    ) -> Call:
+    def record(self, request: httpx2.Request, response: httpx2.Response | None) -> Call:
         call = Call(request=request, optional_response=response)
         self.append(call)
         return call
@@ -90,12 +78,12 @@ class CallList(list, mock.NonCallableMock):
 class MockResponse(httpx2.Response):
     def __init__(
         self,
-        status_code: Optional[int] = None,
+        status_code: int | None = None,
         *,
-        content: Optional[Content] = None,
-        content_type: Optional[str] = None,
-        http_version: Optional[str] = None,
-        cookies: Optional[Union[CookieTypes, Sequence[SetCookie]]] = None,
+        content: Content | None = None,
+        content_type: str | None = None,
+        http_version: str | None = None,
+        cookies: CookieTypes | Sequence[SetCookie] | None = None,
         **kwargs: Any,
     ) -> None:
         if not isinstance(content, (str, bytes)) and (
@@ -137,11 +125,11 @@ class Route:
         **lookups: Any,
     ) -> None:
         self._pattern = M(*patterns, **lookups)
-        self._return_value: Optional[httpx2.Response] = None
-        self._side_effect: Optional[SideEffectTypes] = None
+        self._return_value: httpx2.Response | None = None
+        self._side_effect: SideEffectTypes | None = None
         self._pass_through: bool = False
-        self._name: Optional[str] = None
-        self._snapshots: List[Tuple] = []
+        self._name: str | None = None
+        self._snapshots: list[tuple] = []
         self.calls = CallList(name=self)
         self.snapshot()
 
@@ -158,7 +146,7 @@ class Route:
         self.side_effect = side_effect
         return side_effect
 
-    def __mod__(self, response: Union[int, Dict[str, Any], httpx2.Response]) -> "Route":
+    def __mod__(self, response: int | dict[str, Any] | httpx2.Response) -> "Route":
         if isinstance(response, int):
             self.return_value = httpx2.Response(status_code=response)
 
@@ -177,7 +165,7 @@ class Route:
         return self
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         return self._name
 
     @name.setter
@@ -193,11 +181,11 @@ class Route:
         raise NotImplementedError("Can't change route pattern.")
 
     @property
-    def return_value(self) -> Optional[httpx2.Response]:
+    def return_value(self) -> httpx2.Response | None:
         return self._return_value
 
     @return_value.setter
-    def return_value(self, return_value: Optional[httpx2.Response]) -> None:
+    def return_value(self, return_value: httpx2.Response | None) -> None:
         if return_value is not None and not isinstance(return_value, httpx2.Response):
             raise TypeError(f"{return_value!r} is not an instance of httpx2.Response")
         self.pass_through(False)
@@ -206,13 +194,13 @@ class Route:
     @property
     def side_effect(
         self,
-    ) -> Optional[Union[SideEffectTypes, Sequence[SideEffectListTypes]]]:
+    ) -> SideEffectTypes | Sequence[SideEffectListTypes] | None:
         return self._side_effect
 
     @side_effect.setter
     def side_effect(
         self,
-        side_effect: Optional[Union[SideEffectTypes, Sequence[SideEffectListTypes]]],
+        side_effect: SideEffectTypes | Sequence[SideEffectListTypes] | None,
     ) -> None:
         self.pass_through(False)
         if not side_effect:
@@ -260,11 +248,9 @@ class Route:
 
     def mock(
         self,
-        return_value: Optional[httpx2.Response] = None,
+        return_value: httpx2.Response | None = None,
         *,
-        side_effect: Optional[
-            Union[SideEffectTypes, Sequence[SideEffectListTypes]]
-        ] = None,
+        side_effect: None | (SideEffectTypes | Sequence[SideEffectListTypes]) = None,
     ) -> "Route":
         self.return_value = return_value
         self.side_effect = side_effect
@@ -274,15 +260,15 @@ class Route:
         self,
         status_code: int = 200,
         *,
-        headers: Optional[HeaderTypes] = None,
-        cookies: Optional[Union[CookieTypes, Sequence[SetCookie]]] = None,
-        content: Optional[Content] = None,
-        text: Optional[str] = None,
-        html: Optional[str] = None,
+        headers: HeaderTypes | None = None,
+        cookies: CookieTypes | Sequence[SetCookie] | None = None,
+        content: Content | None = None,
+        text: str | None = None,
+        html: str | None = None,
         json: Any = None,
-        stream: Optional[Union[httpx2.SyncByteStream, httpx2.AsyncByteStream]] = None,
-        content_type: Optional[str] = None,
-        http_version: Optional[str] = None,
+        stream: httpx2.SyncByteStream | httpx2.AsyncByteStream | None = None,
+        content_type: str | None = None,
+        http_version: str | None = None,
         **kwargs: Any,
     ) -> "Route":
         response = MockResponse(
@@ -318,9 +304,9 @@ class Route:
 
     def _next_side_effect(
         self,
-    ) -> Union[CallableSideEffect, Exception, Type[Exception], httpx2.Response]:
+    ) -> CallableSideEffect | Exception | type[Exception] | httpx2.Response:
         assert self._side_effect is not None
-        effect: Union[CallableSideEffect, Exception, Type[Exception], httpx2.Response]
+        effect: CallableSideEffect | Exception | type[Exception] | httpx2.Response
         if isinstance(self._side_effect, Iterator):
             effect = next(self._side_effect)
         else:
@@ -415,7 +401,7 @@ class Route:
         Returns None for a non-matching route, mocked response for a match,
         or input request for pass-through.
         """
-        context: Dict[str, Any] = {}
+        context: dict[str, Any] = {}
 
         if self._pattern:
             match = self._pattern.match(request)
@@ -431,8 +417,8 @@ class Route:
 
 
 class RouteList:
-    _routes: List[Route]
-    _names: Dict[str, Route]
+    _routes: list[Route]
+    _names: dict[str, Route]
 
     def __init__(self, routes: Optional["RouteList"] = None) -> None:
         if routes is None:
@@ -457,7 +443,7 @@ class RouteList:
     def __contains__(self, name: str) -> bool:
         return name in self._names
 
-    def __getitem__(self, key: Union[int, str]) -> Route:
+    def __getitem__(self, key: int | str) -> Route:
         if isinstance(key, int):
             return self._routes[key]
         else:
@@ -476,7 +462,7 @@ class RouteList:
         self._routes.clear()
         self._names.clear()
 
-    def add(self, route: Route, name: Optional[str] = None) -> Route:
+    def add(self, route: Route, name: str | None = None) -> Route:
         # Find route with same name
         existing_route = self._names.pop(name or "", None)
 
@@ -548,5 +534,5 @@ class PassThrough(Exception):
 
 class ResolvedRoute:
     def __init__(self):
-        self.route: Optional[Route] = None
-        self.response: Optional[ResolvedResponseTypes] = None
+        self.route: Route | None = None
+        self.response: ResolvedResponseTypes | None = None

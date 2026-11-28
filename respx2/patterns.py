@@ -4,25 +4,13 @@ import operator
 import pathlib
 import re
 from abc import ABC
+from collections.abc import Callable, Mapping, Sequence
 from enum import Enum
 from functools import reduce
 from http.cookies import SimpleCookie
+from re import Pattern as RegexPattern
 from types import MappingProxyType
-from typing import (
-    Any,
-    Callable,
-    ClassVar,
-    Dict,
-    List,
-    Mapping,
-    Optional,
-    Pattern as RegexPattern,
-    Sequence,
-    Set,
-    Tuple,
-    Type,
-    Union,
-)
+from typing import Any, ClassVar, Optional
 from unittest.mock import ANY
 
 import httpx2
@@ -66,14 +54,14 @@ class Match:
 
 class Pattern(ABC):
     key: ClassVar[str]
-    lookups: ClassVar[Tuple[Lookup, ...]] = (Lookup.EQUAL,)
+    lookups: ClassVar[tuple[Lookup, ...]] = (Lookup.EQUAL,)
 
     lookup: Lookup
     base: Optional["Pattern"]
     value: Any
 
     # Automatically register all the subclasses in this dict
-    __registry: ClassVar[Dict[str, Type["Pattern"]]] = {}
+    __registry: ClassVar[dict[str, type["Pattern"]]] = {}
     registry = MappingProxyType(__registry)
 
     def __init_subclass__(cls) -> None:
@@ -88,7 +76,7 @@ class Pattern(ABC):
 
         cls.__registry[cls.key] = cls
 
-    def __init__(self, value: Any, lookup: Optional[Lookup] = None) -> None:
+    def __init__(self, value: Any, lookup: Lookup | None = None) -> None:
         if lookup and lookup not in self.lookups:
             raise NotImplementedError(
                 f"{self.key!r} pattern does not support {lookup.value!r} lookup"
@@ -201,17 +189,17 @@ class Noop(Pattern):
 
 
 class PathPattern(Pattern):
-    path: Optional[str]
+    path: str | None
 
     def __init__(
-        self, value: Any, lookup: Optional[Lookup] = None, *, path: Optional[str] = None
+        self, value: Any, lookup: Lookup | None = None, *, path: str | None = None
     ) -> None:
         self.path = path
         super().__init__(value, lookup)
 
 
 class _And(Pattern):
-    value: Tuple[Pattern, Pattern]
+    value: tuple[Pattern, Pattern]
 
     def __repr__(self):  # pragma: nocover
         a, b = self.value
@@ -234,7 +222,7 @@ class _And(Pattern):
 
 
 class _Or(Pattern):
-    value: Tuple[Pattern, Pattern]
+    value: tuple[Pattern, Pattern]
 
     def __repr__(self):  # pragma: nocover
         a, b = self.value
@@ -269,9 +257,9 @@ class _Invert(Pattern):
 class Method(Pattern):
     key = "method"
     lookups = (Lookup.EQUAL, Lookup.IN)
-    value: Union[str, Sequence[str]]
+    value: str | Sequence[str]
 
-    def clean(self, value: Union[str, Sequence[str]]) -> Union[str, Sequence[str]]:
+    def clean(self, value: str | Sequence[str]) -> str | Sequence[str]:
         if isinstance(value, str):
             value = value.upper()
         else:
@@ -289,7 +277,7 @@ class MultiItemsMixin:
 
     def _multi_items(
         self, value: Any, *, parse_any: bool = False, encode_any: bool = False
-    ) -> Tuple[Tuple[str, Tuple[Any, ...]], ...]:
+    ) -> tuple[tuple[str, tuple[Any, ...]], ...]:
         return tuple(
             (
                 key,
@@ -355,18 +343,18 @@ class Headers(MultiItemsMixin, Pattern):
 class Cookies(Pattern):
     key = "cookies"
     lookups = (Lookup.CONTAINS, Lookup.EQUAL)
-    value: Set[Tuple[str, str]]
+    value: set[tuple[str, str]]
 
     def __hash__(self):
         return hash((self.__class__, self.lookup, tuple(sorted(self.value))))
 
-    def clean(self, value: CookieTypes) -> Set[Tuple[str, str]]:
+    def clean(self, value: CookieTypes) -> set[tuple[str, str]]:
         if isinstance(value, dict):
             return set(value.items())
 
         return set(value)
 
-    def parse(self, request: httpx2.Request) -> Set[Tuple[str, str]]:
+    def parse(self, request: httpx2.Request) -> set[tuple[str, str]]:
         headers = request.headers
 
         cookie_header = headers.get("cookie")
@@ -378,16 +366,16 @@ class Cookies(Pattern):
 
         return {(cookie.key, cookie.value) for cookie in cookies.values()}
 
-    def _contains(self, value: Set[Tuple[str, str]]) -> Match:
+    def _contains(self, value: set[tuple[str, str]]) -> Match:
         return Match(bool(self.value & value))
 
 
 class Scheme(Pattern):
     key = "scheme"
     lookups = (Lookup.EQUAL, Lookup.IN)
-    value: Union[str, Sequence[str]]
+    value: str | Sequence[str]
 
-    def clean(self, value: Union[str, Sequence[str]]) -> Union[str, Sequence[str]]:
+    def clean(self, value: str | Sequence[str]) -> str | Sequence[str]:
         if isinstance(value, str):
             value = value.lower()
         else:
@@ -402,11 +390,9 @@ class Scheme(Pattern):
 class Host(Pattern):
     key = "host"
     lookups = (Lookup.EQUAL, Lookup.REGEX, Lookup.IN)
-    value: Union[str, RegexPattern[str], Sequence[str]]
+    value: str | RegexPattern[str] | Sequence[str]
 
-    def clean(
-        self, value: Union[str, RegexPattern[str]]
-    ) -> Union[str, RegexPattern[str]]:
+    def clean(self, value: str | RegexPattern[str]) -> str | RegexPattern[str]:
         if self.lookup is Lookup.REGEX and isinstance(value, str):
             value = re.compile(value)
         return value
@@ -418,9 +404,9 @@ class Host(Pattern):
 class Port(Pattern):
     key = "port"
     lookups = (Lookup.EQUAL, Lookup.IN)
-    value: Optional[int]
+    value: int | None
 
-    def parse(self, request: httpx2.Request) -> Optional[int]:
+    def parse(self, request: httpx2.Request) -> int | None:
         scheme = request.url.scheme
         port = request.url.port
         scheme_port = get_scheme_port(scheme)
@@ -430,11 +416,9 @@ class Port(Pattern):
 class Path(Pattern):
     key = "path"
     lookups = (Lookup.EQUAL, Lookup.REGEX, Lookup.STARTS_WITH, Lookup.IN)
-    value: Union[str, Sequence[str], RegexPattern[str]]
+    value: str | Sequence[str] | RegexPattern[str]
 
-    def clean(
-        self, value: Union[str, RegexPattern[str]]
-    ) -> Union[str, RegexPattern[str]]:
+    def clean(self, value: str | RegexPattern[str]) -> str | RegexPattern[str]:
         if self.lookup in (Lookup.EQUAL, Lookup.STARTS_WITH) and isinstance(value, str):
             # Percent encode path, i.e. revert parsed path by httpx2.URL.
             # Borrowed from HTTPX2's "private" quote and percent_encode utilities.
@@ -485,10 +469,10 @@ class URL(Pattern):
         Lookup.REGEX,
         Lookup.STARTS_WITH,
     )
-    value: Union[str, RegexPattern[str]]
+    value: str | RegexPattern[str]
 
-    def clean(self, value: URLPatternTypes) -> Union[str, RegexPattern[str]]:
-        url: Union[str, RegexPattern[str]]
+    def clean(self, value: URLPatternTypes) -> str | RegexPattern[str]:
+        url: str | RegexPattern[str]
         if self.lookup is Lookup.EQUAL and isinstance(value, (str, tuple, httpx2.URL)):
             _url = parse_url(value)
             _url = self._ensure_path(_url)
@@ -523,12 +507,12 @@ class Content(ContentMixin, Pattern):
     key = "content"
     value: bytes
 
-    def clean(self, value: Union[bytes, str]) -> bytes:
+    def clean(self, value: bytes | str) -> bytes:
         if isinstance(value, str):
             return value.encode()
         return value
 
-    def _contains(self, value: Union[bytes, str]) -> Match:
+    def _contains(self, value: bytes | str) -> Match:
         return Match(self.value in value)
 
 
@@ -537,7 +521,7 @@ class JSON(ContentMixin, PathPattern):
     key = "json"
     value: str
 
-    def clean(self, value: Union[str, List, Dict]) -> str:
+    def clean(self, value: str | list | dict) -> str:
         return self.hash(value)
 
     def parse(self, request: httpx2.Request) -> str:
@@ -559,7 +543,7 @@ class JSON(ContentMixin, PathPattern):
 
         return self.hash(value)
 
-    def hash(self, value: Union[str, List, Dict]) -> str:
+    def hash(self, value: str | list | dict) -> str:
         return jsonlib.dumps(value, sort_keys=True)
 
 
@@ -568,7 +552,7 @@ class Data(MultiItemsMixin, Pattern):
     key = "data"
     value: MultiItems
 
-    def _normalize_value(self, value: Any) -> Union[str, List[str]]:
+    def _normalize_value(self, value: Any) -> str | list[str]:
         if value is None:
             return ""
         elif isinstance(value, (tuple, list)):
@@ -576,7 +560,7 @@ class Data(MultiItemsMixin, Pattern):
         else:
             return str(value)
 
-    def clean(self, value: Dict[str, Any]) -> MultiItems:
+    def clean(self, value: dict[str, Any]) -> MultiItems:
         return MultiItems(
             (key, self._normalize_value(value)) for key, value in value.items()
         )
@@ -591,7 +575,7 @@ class Files(MultiItemsMixin, Pattern):
     key = "files"
     value: MultiItems
 
-    def _normalize_file_value(self, value: FileTypes) -> Tuple[Tuple[Any, Any]]:
+    def _normalize_file_value(self, value: FileTypes) -> tuple[tuple[Any, Any]]:
         # Mimic httpx2 `FileField` to normalize `files` kwarg to shortest tuple style
         if isinstance(value, tuple):
             filename, fileobj = value[:2]
@@ -611,8 +595,8 @@ class Files(MultiItemsMixin, Pattern):
         return ((filename, fileobj),)
 
     def _item_value(
-        self, value: Tuple[Any, Any], parse_any: bool = False, encode_any: bool = False
-    ) -> Tuple[Any, Any]:
+        self, value: tuple[Any, Any], parse_any: bool = False, encode_any: bool = False
+    ) -> tuple[Any, Any]:
         filename, data = value
         return (
             super()._item_value(filename, parse_any=parse_any, encode_any=encode_any),
@@ -650,7 +634,7 @@ def M(*patterns: Pattern, **lookups: Any) -> Pattern:
 
         # Get pattern class
         P = Pattern.registry[pattern_key]
-        pattern: Union[Pattern, PathPattern]
+        pattern: Pattern | PathPattern
 
         if issubclass(P, PathPattern):
             # Make path supported pattern, i.e. JSON
@@ -679,7 +663,7 @@ def M(*patterns: Pattern, **lookups: Any) -> Pattern:
     return combined_pattern
 
 
-def get_scheme_port(scheme: Optional[str]) -> Optional[int]:
+def get_scheme_port(scheme: str | None) -> int | None:
     return {"http": 80, "https": 443}.get(scheme or "")
 
 
@@ -690,8 +674,8 @@ def combine(patterns: Sequence[Pattern], op: Callable = operator.and_) -> Patter
     return reduce(op, patterns)
 
 
-def parse_url(value: Union[httpx2.URL, str, RawURL]) -> httpx2.URL:
-    url: Union[httpx2.URL, str]
+def parse_url(value: httpx2.URL | str | RawURL) -> httpx2.URL:
+    url: httpx2.URL | str
 
     if isinstance(value, tuple):
         # Handle "raw" httpcore2 urls. Borrowed from HTTPX2 prior to #2241
@@ -713,9 +697,9 @@ def parse_url(value: Union[httpx2.URL, str, RawURL]) -> httpx2.URL:
 
 
 def parse_url_patterns(
-    url: Optional[URLPatternTypes], exact: bool = True
-) -> Dict[str, Pattern]:
-    bases: Dict[str, Pattern] = {}
+    url: URLPatternTypes | None, exact: bool = True
+) -> dict[str, Pattern]:
+    bases: dict[str, Pattern] = {}
     if not url or url == "all":
         return bases
 
@@ -756,7 +740,7 @@ def merge_patterns(pattern: Pattern, **bases: Pattern) -> Pattern:
         return pattern
 
     # Flatten pattern
-    patterns: List[Pattern] = list(filter(None, iter(pattern)))
+    patterns: list[Pattern] = list(filter(None, iter(pattern)))
 
     if patterns:
         if "host" in (_pattern.key for _pattern in patterns):

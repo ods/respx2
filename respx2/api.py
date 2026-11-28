@@ -1,4 +1,4 @@
-from typing import Any, Optional, Union, overload
+from typing import Any, overload
 
 from .models import CallList, Route
 from .patterns import Pattern
@@ -37,7 +37,7 @@ def pop(name: str) -> Route:
 
 
 @overload
-def pop(name: str, default: DefaultType) -> Union[Route, DefaultType]:
+def pop(name: str, default: DefaultType) -> Route | DefaultType:
     ...  # pragma: nocover
 
 
@@ -46,21 +46,21 @@ def pop(name, default=...):
     return mock.pop(name, default=default)
 
 
-def route(*patterns: Pattern, name: Optional[str] = None, **lookups: Any) -> Route:
+def route(*patterns: Pattern, name: str | None = None, **lookups: Any) -> Route:
     global mock
     return mock.route(*patterns, name=name, **lookups)
 
 
-def add(route: Route, *, name: Optional[str] = None) -> Route:
+def add(route: Route, *, name: str | None = None) -> Route:
     global mock
     return mock.add(route, name=name)
 
 
 def request(
     method: str,
-    url: Optional[URLPatternTypes] = None,
+    url: URLPatternTypes | None = None,
     *,
-    name: Optional[str] = None,
+    name: str | None = None,
     **lookups: Any,
 ) -> Route:
     global mock
@@ -68,49 +68,49 @@ def request(
 
 
 def get(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.get(url, name=name, **lookups)
 
 
 def post(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.post(url, name=name, **lookups)
 
 
 def put(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.put(url, name=name, **lookups)
 
 
 def patch(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.patch(url, name=name, **lookups)
 
 
 def delete(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.delete(url, name=name, **lookups)
 
 
 def head(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.head(url, name=name, **lookups)
 
 
 def options(
-    url: Optional[URLPatternTypes] = None, *, name: Optional[str] = None, **lookups: Any
+    url: URLPatternTypes | None = None, *, name: str | None = None, **lookups: Any
 ) -> Route:
     global mock
     return mock.options(url, name=name, **lookups)

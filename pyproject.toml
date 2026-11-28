@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "respx2"
+dynamic = ["version"]
+description = "A utility for mocking out the Python HTTPX2 and HTTP Core libraries."
+readme = { file = "README.md", content-type = "text/markdown" }
+license = "BSD-3-Clause"
+requires-python = ">=3.11"
+keywords = ["httpx2", "httpcore2", "mock", "responses", "requests", "async", "http"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = ["httpx2", "httpcore2"]
+
+[project.urls]
+GitHub = "https://github.com/ods/respx2"
+Changelog = "https://github.com/ods/respx2/blob/master/CHANGELOG.md"
+Issues = "https://github.com/ods/respx2/issues"
+
+[project.entry-points.pytest11]
+respx2 = "respx2.plugin"
+
+[tool.setuptools]
+include-package-data = true
+zip-safe = false
+
+[tool.setuptools.packages.find]
+include = ["respx2*"]
+
+[tool.setuptools.package-data]
+respx2 = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "respx2.__version__.__version__" }
+
+[tool.black]
+line-length = 88
+
+[tool.isort]
+line_length = 88
+known_first_party = ["respx2"]
+default_section = "THIRDPARTY"
+multi_line_output = 3
+combine_as_imports = true
+include_trailing_comma = true
+force_grid_wrap = 0
+
+[tool.pytest.ini_options]
+addopts = [
+    "-p", "no:respx2",
+    "--cov=respx2",
+    "--cov=tests",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+    "--cov-fail-under=100",
+    "-rxXs",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+
+[tool.coverage.run]
+source = ["respx2", "tests"]
+branch = true
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["respx2", "tests"]
+pretty = true
+no_implicit_reexport = true
+no_implicit_optional = true
+strict_equality = true
+strict_optional = true
+check_untyped_defs = true
+disallow_incomplete_defs = true
+ignore_missing_imports = false
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["pytest.*", "trio.*", "flask.*", "starlette.*"]
+ignore_missing_imports = true

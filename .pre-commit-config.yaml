@@ -17,7 +17,7 @@ repos:
     hooks:
       - id: pyupgrade
         args:
-          - --py37-plus
+          - --py311-plus
           - --keep-runtime-typing
   - repo: https://github.com/pycqa/autoflake
     rev: v2.3.1
@@ -39,6 +39,11 @@ repos:
     rev: 7.0.0
     hooks:
       - id: flake8
+        args:
+          - --max-line-length=88
+          - --ignore=B024,C408,E203,W503
+          - --exclude=.git
+          - --show-source
         additional_dependencies:
           - flake8-bugbear
           - flake8-comprehensions
@@ -80,6 +85,9 @@ repos:
     hooks:
       - id: check-manifest
         args: ["--no-build-isolation"]
+        additional_dependencies:
+          - setuptools>=77.0.3
+          - wheel
 
 exclude: |
   (?x)(
