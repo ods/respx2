@@ -1,4 +1,3 @@
-import socket
 from contextlib import ExitStack as does_not_raise
 from unittest import mock
 
@@ -492,7 +491,7 @@ async def test_proxies(proxy_url):
     with respx2.mock:
         route = respx2.route().pass_through()
         with mock.patch(
-            "socket.create_connection", side_effect=socket.error("test request blocked")
+            "socket.create_connection", side_effect=OSError("test request blocked")
         ) as connect:
             with httpx2.Client(proxy=proxy_url) as client:
                 with pytest.raises(httpx2.NetworkError):  # pragma: no branch
@@ -520,7 +519,7 @@ async def test_proxies(proxy_url):
         ).pass_through()
         route = respx2.get("https://foo.bar/").pass_through()
         with mock.patch(
-            "socket.create_connection", side_effect=socket.error("test request blocked")
+            "socket.create_connection", side_effect=OSError("test request blocked")
         ) as connect:
             with httpx2.Client(proxy=proxy_url) as client:
                 with pytest.raises(httpx2.NetworkError):  # pragma: no branch
@@ -604,7 +603,7 @@ async def test_router_using__none():
 
 def test_router_using__invalid():
     with pytest.raises(ValueError, match="using"):
-        respx2.MockRouter(using=123).using  # type: ignore[arg-type]
+        respx2.MockRouter(using=123).using  # type: ignore[arg-type]  # noqa: B018
 
 
 def test_mocker_subclass():

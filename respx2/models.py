@@ -320,7 +320,10 @@ class Route:
         # Add route kwarg if the side effect wants it
         argspec = inspect.getfullargspec(effect)
         if "route" in kwargs:
-            warn(f"Matched context contains reserved word `route`: {self.pattern!r}")
+            # FIXME: Call depth varies; use `skip_file_prefixes` after dropping 3.11.
+            warn(  # noqa: B028
+                f"Matched context contains reserved word `route`: {self.pattern!r}",
+            )
         if "route" in argspec.args:
             kwargs["route"] = self
 

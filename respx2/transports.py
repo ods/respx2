@@ -42,6 +42,7 @@ class MockTransport(httpx2.MockTransport):
             "MockTransport is deprecated. "
             "Please use `httpx2.MockTransport(respx2_router.handler)`.",
             category=DeprecationWarning,
+            stacklevel=2,
         )
 
     def __exit__(

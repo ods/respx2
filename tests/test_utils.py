@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from respx2.utils import SetCookie
 
 
 class TestSetCookie:
     def test_can_render_all_attributes(self) -> None:
-        expires = datetime.fromtimestamp(0, tz=timezone.utc)
+        expires = datetime.fromtimestamp(0, tz=UTC)
         cookie = SetCookie(
             "foo",
             value="bar",

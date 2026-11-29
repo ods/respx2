@@ -1,7 +1,6 @@
 import asyncio
 import json as jsonlib
 import re
-import socket
 from unittest import mock
 
 import httpcore2
@@ -409,7 +408,7 @@ async def test_pass_through(client, using, route, expected):
         request = respx2_mock.add(route)
 
         with mock.patch(
-            "socket.create_connection", side_effect=socket.error("test request blocked")
+            "socket.create_connection", side_effect=OSError("test request blocked")
         ) as connect:
             with pytest.raises(httpx2.NetworkError):
                 httpx2.get("https://example.org/")

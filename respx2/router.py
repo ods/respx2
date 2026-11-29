@@ -93,12 +93,12 @@ class Router:
         return self.routes[name]
 
     @overload
-    def pop(self, name: str) -> Route:
-        ...  # pragma: nocover
+    def pop(self, name: str) -> Route: ...  # pragma: nocover
 
     @overload
-    def pop(self, name: str, default: DefaultType) -> Route | DefaultType:
-        ...  # pragma: nocover
+    def pop(
+        self, name: str, default: DefaultType
+    ) -> Route | DefaultType: ...  # pragma: nocover
 
     def pop(self, name, default=...):
         """
@@ -338,8 +338,7 @@ class MockRouter(Router):
         assert_all_mocked: bool | None = None,
         base_url: str | None = None,
         using: str | Default | None = DEFAULT,
-    ) -> "MockRouter":
-        ...  # pragma: nocover
+    ) -> "MockRouter": ...  # pragma: nocover
 
     @overload
     def __call__(
@@ -350,8 +349,7 @@ class MockRouter(Router):
         assert_all_mocked: bool | None = None,
         base_url: str | None = None,
         using: str | Default | None = DEFAULT,
-    ) -> Callable:
-        ...  # pragma: nocover
+    ) -> Callable: ...  # pragma: nocover
 
     def __call__(
         self,

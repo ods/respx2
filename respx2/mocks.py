@@ -198,11 +198,13 @@ class AbstractRequestMocker(Mocker):
     def _merge_args_and_kwargs(cls, argspec, args, kwargs):
         arg_names = argspec.args[1:]  # Omit self
         new_kwargs = (
-            dict(zip(arg_names[-len(argspec.defaults) :], argspec.defaults))
+            dict(
+                zip(arg_names[-len(argspec.defaults) :], argspec.defaults, strict=True)
+            )
             if argspec.defaults
             else dict()
         )
-        new_kwargs.update(zip(arg_names, args))
+        new_kwargs.update(zip(arg_names, args, strict=False))
         new_kwargs.update(kwargs)
         return new_kwargs
 
