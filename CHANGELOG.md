@@ -1,4 +1,4 @@
-## [2.0.0a1] - 2026-11-27
+## [2.0.0] - 2026-12-06
 
 - Forked from [RESPX](https://lundberg.github.io/respx/)
   ([original repository](https://github.com/lundberg/respx)).
